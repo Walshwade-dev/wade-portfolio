@@ -63,7 +63,7 @@ export function ContactTerminal({ mode }: ContactTerminalProps) {
               </a>
 
               <a
-                href="https://www.linkedin.com/in/walshwade-chokwe-00a359267"
+                href="https://www.linkedin.com/in/walshwade-kihohia-6b704a235/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-blue-700 hover:bg-blue-600 text-white shadow-lg shadow-blue-700/20 transition-all"

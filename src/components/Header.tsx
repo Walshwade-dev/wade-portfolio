@@ -120,7 +120,7 @@ export function Header({ mode, onModeChange }: HeaderProps) {
           </a>
 
           <a
-            href="https://www.linkedin.com/in/walshwade-chokwe-00a359267"
+            href="https://www.linkedin.com/in/walshwade-kihohia-6b704a235/"
             target="_blank"
             rel="noopener noreferrer"
             className="p-2 rounded-lg bg-slate-900 hover:bg-blue-900/40 text-slate-300 hover:text-blue-400 border border-slate-800 transition-colors"
