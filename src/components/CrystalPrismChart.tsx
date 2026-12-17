@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { BarChart3, Box, Rotate3d, Layers } from "lucide-react";
+import { BarChart3, Rotate3d } from "lucide-react";
 
 interface CorridorData {
   corridor: string;
@@ -13,45 +13,45 @@ interface CorridorData {
   color: number;
 }
 
+const CORRIDOR_DATA: CorridorData[] = [
+  {
+    corridor: "Juja (Thika-Bound)",
+    dailyTrucks: 7420,
+    complianceRate: 98.4,
+    overloadIncidents: 118,
+    revenueKES: "KSh 2,450,000",
+    color: 0x06b6d4, // Cyan
+  },
+  {
+    corridor: "Kanyonyo (Mwingi-Bound)",
+    dailyTrucks: 4980,
+    complianceRate: 97.1,
+    overloadIncidents: 144,
+    revenueKES: "KSh 1,620,000",
+    color: 0x8b5cf6, // Violet / Indigo
+  },
+  {
+    corridor: "Athi River (Mombasa Rd)",
+    dailyTrucks: 8910,
+    complianceRate: 99.1,
+    overloadIncidents: 80,
+    revenueKES: "KSh 3,890,000",
+    color: 0x10b981, // Emerald
+  },
+  {
+    corridor: "Gilgil (Nakuru Corridor)",
+    dailyTrucks: 6240,
+    complianceRate: 96.8,
+    overloadIncidents: 200,
+    revenueKES: "KSh 2,150,000",
+    color: 0xf59e0b, // Amber
+  },
+];
+
 export function CrystalPrismChart() {
   const mountRef = useRef<HTMLDivElement>(null);
   const [metric, setMetric] = useState<"traffic" | "compliance" | "overloads">("traffic");
   const [activeCorridor, setActiveCorridor] = useState<string>("Juja (Thika-Bound)");
-
-  const corridorData: CorridorData[] = [
-    {
-      corridor: "Juja (Thika-Bound)",
-      dailyTrucks: 7420,
-      complianceRate: 98.4,
-      overloadIncidents: 118,
-      revenueKES: "KSh 2,450,000",
-      color: 0x06b6d4, // Cyan
-    },
-    {
-      corridor: "Kanyonyo (Mwingi-Bound)",
-      dailyTrucks: 4980,
-      complianceRate: 97.1,
-      overloadIncidents: 144,
-      revenueKES: "KSh 1,620,000",
-      color: 0x8b5cf6, // Violet / Indigo
-    },
-    {
-      corridor: "Athi River (Mombasa Rd)",
-      dailyTrucks: 8910,
-      complianceRate: 99.1,
-      overloadIncidents: 80,
-      revenueKES: "KSh 3,890,000",
-      color: 0x10b981, // Emerald
-    },
-    {
-      corridor: "Gilgil (Nakuru Corridor)",
-      dailyTrucks: 6240,
-      complianceRate: 96.8,
-      overloadIncidents: 200,
-      revenueKES: "KSh 2,150,000",
-      color: 0xf59e0b, // Amber
-    },
-  ];
 
   useEffect(() => {
     const container = mountRef.current;
@@ -65,7 +65,14 @@ export function CrystalPrismChart() {
     camera.position.set(14, 18, 22);
     camera.lookAt(0, 0, 0);
 
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    } catch {
+      container.innerHTML =
+        '<p class="px-4 text-center text-xs font-mono text-slate-400">3D WebGL preview unavailable in this browser — corridor metrics remain interactive below.</p>';
+      return;
+    }
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     container.innerHTML = "";
@@ -95,7 +102,7 @@ export function CrystalPrismChart() {
     // Create 3D Hexagonal Prism Bars
     const prisms: THREE.Mesh[] = [];
 
-    corridorData.forEach((item, index) => {
+    CORRIDOR_DATA.forEach((item, index) => {
       // Calculate height based on metric
       let valRatio = 0.5;
       if (metric === "traffic") {
@@ -236,7 +243,7 @@ export function CrystalPrismChart() {
 
       {/* Corridors Data Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        {corridorData.map((c) => (
+        {CORRIDOR_DATA.map((c) => (
           <div
             key={c.corridor}
             onClick={() => setActiveCorridor(c.corridor)}

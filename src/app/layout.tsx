@@ -13,22 +13,22 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Walshwade Chokwe | Systems Architect & Full-Stack AI Engineer",
+  title: "Walshwade Chokwe Kihohia | Software & Systems Engineer",
   description:
-    "Interactive Engineering Command Center & Digital Twin OS of Walshwade Chokwe. Showcasing deterministic AI gateways, Cisco Netmiko VLAN automation, 3D weighbridge crystal prism analytics, and enterprise platforms.",
+    "Engineering portfolio and case studies of Walshwade Chokwe Kihohia — Python/FastAPI, TypeScript/Next.js, PostgreSQL, Safaricom M-Pesa Daraja, Cisco/Sophos NetOps automation, and zero-trust AI guardrails.",
   keywords: [
-    "Walshwade Chokwe",
-    "Systems Architect",
-    "Full-Stack Developer",
-    "AI Systems Engineer",
+    "Walshwade Chokwe Kihohia",
+    "Software Engineer Kenya",
+    "Full-Stack Engineer",
+    "Python FastAPI",
+    "TypeScript Next.js",
+    "PostgreSQL",
+    "M-Pesa Daraja",
     "Network Engineer",
-    "Omarchy Linux",
-    "Three.js",
-    "Next.js",
-    "FastAPI",
     "Cisco Netmiko",
+    "MCP Server",
   ],
-  authors: [{ name: "Walshwade Chokwe", url: "https://github.com/Walshwade-dev" }],
+  authors: [{ name: "Walshwade Chokwe Kihohia", url: "https://github.com/Walshwade-dev" }],
 };
 
 export default function RootLayout({

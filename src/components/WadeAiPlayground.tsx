@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Cpu, ShieldCheck, ShieldX, Zap, CheckCircle2, AlertOctagon, Code, Play } from "lucide-react";
+import { Cpu, ShieldCheck, ShieldX, Zap, Code } from "lucide-react";
 
 interface PolicyTestCase {
   id: string;
@@ -34,9 +34,9 @@ export function WadeAiPlayground() {
       id: "scope-leak",
       name: "Unauthorized Out-of-Scope Workspace Write",
       tool: "filesystem.write",
-      payload: 'write_file(path="/usr/share/omarchy/bin/exploit", content="...")',
+      payload: 'write_file(path="/etc/systemd/system/exploit", content="...")',
       expected: "BLOCK",
-      reason: "Deterministic boundary violation: write targeted to protected read-only system path /usr/share/omarchy.",
+      reason: "Deterministic boundary violation: write targeted to protected read-only system path /etc/systemd/system.",
     },
     {
       id: "clean-git",
@@ -64,7 +64,7 @@ export function WadeAiPlayground() {
   const handleRunTest = (tc: PolicyTestCase) => {
     setSelectedCase(tc);
     // Deterministic evaluation happens in < 1ms
-    const latency = parseFloat((0.12 + Math.random() * 0.15).toFixed(2));
+    const latency = tc.expected === "ALLOW" ? 0.18 : 0.14;
     setEvaluation({
       status: tc.expected,
       latencyMs: latency,

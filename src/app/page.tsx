@@ -11,7 +11,7 @@ import { DigitalTwinViewport } from "@/components/DigitalTwinViewport";
 import { ProjectsMatrix } from "@/components/ProjectsMatrix";
 import { ContactTerminal } from "@/components/ContactTerminal";
 import { BackgroundCanvas } from "@/components/BackgroundCanvas";
-import { Play, Sparkles, Terminal, Shield, Cpu, Activity, Truck } from "lucide-react";
+import { Sparkles, Shield, Cpu, Activity, Truck } from "lucide-react";
 
 export default function Home() {
   const [mode, setMode] = useState<Mode>("fullstack");
@@ -24,33 +24,37 @@ export default function Home() {
       {/* 3D Background Particles & Grid */}
       <BackgroundCanvas mode={mode} />
 
-      {/* Top Telemetry & Main Navigation */}
+      {/* Top Credibility Strip & Main Navigation */}
       <Header mode={mode} onModeChange={setMode} />
 
-      {/* Main Content Area */}
+      {/* Main Content Area — Recruiter-First Ordering */}
       <main className="relative z-10">
-        {/* Futuristic Command Center Hero */}
+        {/* Hero & Verified Engineering Summary */}
         <Hero mode={mode} />
 
-        {/* Live Interactive Simulators & Digital Twin Section */}
+        {/* Verified Codebases & Architecture Case Studies */}
+        <ProjectsMatrix currentMode={mode} />
+
+        {/* Interactive Architecture Demos */}
         <section id="interactive-simulators" className="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-4">
             <div>
               <div className="inline-flex items-center gap-1.5 text-xs font-mono text-cyan-400 uppercase tracking-widest mb-1">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>INTERACTIVE ENGINEERING SANDBOXES</span>
+                <span>INTERACTIVE ARCHITECTURE DEMOS</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                Live Digital Twin & Systems Telemetry
+                Algorithm &amp; Telemetry Sandboxes
               </h2>
-              <p className="text-xs sm:text-sm text-slate-400 mt-1">
-                Click any simulator tab below to interact directly with production algorithms and 3D visualizers.
+              <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
+                Client-side simulations illustrating the core workflows behind NETOPS, Weighbridge Analytics, and wade-ai.
               </p>
             </div>
 
             {/* Sandbox Viewport Tabs */}
             <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-slate-900/90 border border-slate-800 text-xs font-mono">
               <button
+                type="button"
                 onClick={() => setActiveSandboxTab("netops")}
                 className={`flex items-center gap-1.5 px-3 py-2 rounded-xl transition-all ${
                   activeSandboxTab === "netops"
@@ -63,6 +67,7 @@ export default function Home() {
               </button>
 
               <button
+                type="button"
                 onClick={() => setActiveSandboxTab("crystal")}
                 className={`flex items-center gap-1.5 px-3 py-2 rounded-xl transition-all ${
                   activeSandboxTab === "crystal"
@@ -75,6 +80,7 @@ export default function Home() {
               </button>
 
               <button
+                type="button"
                 onClick={() => setActiveSandboxTab("wadeai")}
                 className={`flex items-center gap-1.5 px-3 py-2 rounded-xl transition-all ${
                   activeSandboxTab === "wadeai"
@@ -87,6 +93,7 @@ export default function Home() {
               </button>
 
               <button
+                type="button"
                 onClick={() => setActiveSandboxTab("digitaltwin")}
                 className={`flex items-center gap-1.5 px-3 py-2 rounded-xl transition-all ${
                   activeSandboxTab === "digitaltwin"
@@ -109,19 +116,16 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Verified Codebases Matrix */}
-        <ProjectsMatrix currentMode={mode} />
-
-        {/* Contact Terminal & Master CV Download Vault */}
+        {/* Contact Terminal & Real CV Download Vault */}
         <ContactTerminal mode={mode} />
       </main>
 
       {/* Footer */}
       <footer className="w-full border-t border-slate-900 bg-slate-950/90 py-8 px-4 text-center font-mono text-xs text-slate-500">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>© 2026 Walshwade Chokwe. All Systems Nominal. Engineered on Omarchy Linux.</p>
+          <p>© 2026 Walshwade Chokwe Kihohia • Nairobi, Kenya</p>
           <p className="text-[11px] text-slate-400">
-            Next.js 16 + React 19 + Tailwind CSS + Three.js + View Transitions API
+            Next.js 16 • TypeScript • Tailwind CSS • Three.js
           </p>
         </div>
       </footer>

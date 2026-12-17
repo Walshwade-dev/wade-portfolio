@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Shield, ShieldAlert, CheckCircle2, RotateCcw, Terminal, Network, AlertTriangle, ArrowRight } from "lucide-react";
+import { ShieldAlert, CheckCircle2, RotateCcw, Terminal, Network, AlertTriangle } from "lucide-react";
 
 interface Endpoint {
   id: string;

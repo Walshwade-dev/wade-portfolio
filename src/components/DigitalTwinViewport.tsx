@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { Truck, Rotate3d, Wrench, CheckCircle2, DollarSign, Activity } from "lucide-react";
+import { Truck, Rotate3d, Wrench, Activity } from "lucide-react";
 
 interface TelemetryNode {
   id: string;
@@ -15,46 +15,43 @@ interface TelemetryNode {
   inspector: string;
 }
 
+const TELEMETRY_NODES: TelemetryNode[] = [
+  {
+    id: "axle-loadcell",
+    name: "Tandem Axle Strain Load Cell",
+    position: [0, 0.4, -2.5],
+    status: "nominal",
+    repairCostKES: "KSh 18,500",
+    description: "Digital piezoelectric load-cell measuring axle group weight up to 26,000 kg with ±0.15% margin.",
+    inspectionDate: "2026-11-04",
+    inspector: "Walshwade Chokwe (Certified Metrology)",
+  },
+  {
+    id: "differential",
+    name: "Rear Differential & Gearbox Unit",
+    position: [0, 0.5, 0],
+    status: "repaired",
+    repairCostKES: "KSh 42,000",
+    description: "Replaced heavy-duty pinion oil seal and replenished 85W-140 synthetic gear lubricant.",
+    inspectionDate: "2026-10-28",
+    inspector: "Lead Fleet Technician",
+  },
+  {
+    id: "air-brake",
+    name: "Pneumatic Dual-Circuit Brake Chamber",
+    position: [1.2, 0.6, 2],
+    status: "nominal",
+    repairCostKES: "KSh 12,000",
+    description: "Pressure threshold verified at 8.5 bar. NTSA roadworthiness compliance verified.",
+    inspectionDate: "2026-11-02",
+    inspector: "Weighbridge Inspection Team",
+  },
+];
+
 export function DigitalTwinViewport() {
   const mountRef = useRef<HTMLDivElement>(null);
-  const [selectedNode, setSelectedNode] = useState<TelemetryNode | null>(null);
-
-  const nodes: TelemetryNode[] = [
-    {
-      id: "axle-loadcell",
-      name: "Tandem Axle Strain Load Cell",
-      position: [0, 0.4, -2.5],
-      status: "nominal",
-      repairCostKES: "KSh 18,500",
-      description: "Digital piezoelectric load-cell measuring axle group weight up to 26,000 kg with ±0.15% margin.",
-      inspectionDate: "2026-11-04",
-      inspector: "Walshwade Chokwe (Certified Metrology)",
-    },
-    {
-      id: "differential",
-      name: "Rear Differential & Gearbox Unit",
-      position: [0, 0.5, 0],
-      status: "repaired",
-      repairCostKES: "KSh 42,000",
-      description: "Replaced heavy-duty pinion oil seal and replenished 85W-140 synthetic gear lubricant.",
-      inspectionDate: "2026-10-28",
-      inspector: "Lead Fleet Technician",
-    },
-    {
-      id: "air-brake",
-      name: "Pneumatic Dual-Circuit Brake Chamber",
-      position: [1.2, 0.6, 2],
-      status: "nominal",
-      repairCostKES: "KSh 12,000",
-      description: "Pressure threshold verified at 8.5 bar. NTSA roadworthiness compliance verified.",
-      inspectionDate: "2026-11-02",
-      inspector: "Weighbridge Inspection Team",
-    },
-  ];
-
-  useEffect(() => {
-    setSelectedNode(nodes[0]);
-  }, []);
+  const nodes = TELEMETRY_NODES;
+  const [selectedNode, setSelectedNode] = useState<TelemetryNode | null>(TELEMETRY_NODES[0]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -68,7 +65,14 @@ export function DigitalTwinViewport() {
     camera.position.set(8, 6, 8);
     camera.lookAt(0, 0, 0);
 
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    } catch {
+      container.innerHTML =
+        '<p class="px-4 text-center text-xs font-mono text-slate-400">3D WebGL preview unavailable in this browser — telemetry inspection cards remain interactive.</p>';
+      return;
+    }
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     container.innerHTML = "";
@@ -127,7 +131,7 @@ export function DigitalTwinViewport() {
     });
 
     // Interactive Glowing Hotspots
-    nodes.forEach((n) => {
+    TELEMETRY_NODES.forEach((n) => {
       const nodeGeo = new THREE.SphereGeometry(0.3, 16, 16);
       const nodeMat = new THREE.MeshStandardMaterial({
         color: n.status === "nominal" ? 0x10b981 : 0x06b6d4,
