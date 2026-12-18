@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T11:28:45.916162+00:00",
+  "updatedAt": "2026-12-18T13:07:44.196564+00:00",
   "notes": [
     {
       "slug": "cisco-networking-academy-introduction-to-cybersecurity",
@@ -15,6 +15,18 @@
       ],
       "summary": "Protect individuals, organizations, and governments from digital attacks by securing networked systems and data across every state.",
       "url": "https://wade-portfolio-cyan.vercel.app/notes/cisco-networking-academy-introduction-to-cybersecurity"
+    },
+    {
+      "slug": "cyber-attackers",
+      "title": "Cyber Attackers",
+      "date": "2026-12-18",
+      "category": "Cybersecurity",
+      "tags": [
+        "learning",
+        "engineering"
+      ],
+      "summary": "Individuals or groups who attempt to exploit vulnerability for personal or financial gain.",
+      "url": "https://wade-portfolio-cyan.vercel.app/notes/cyber-attackers"
     },
     {
       "slug": "procedural-topographic-paper-relief-canvas-2d",
