@@ -14,11 +14,12 @@ export default function NotesIndexPage() {
   const notes = getAllPublishedNotes();
 
   return (
-    <div className="relative min-h-screen bg-[#09090b] text-[#f4f4f5]">
+    <div className="relative min-h-screen bg-[#0b1120] text-slate-50">
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden isolate"
       >
+        <div className="bg-satin-aurora absolute inset-0" />
         <div className="bg-engineering-grid absolute inset-0" />
       </div>
 

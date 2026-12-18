@@ -31,17 +31,17 @@ export function ProjectsMatrix({
     <section
       id="work"
       aria-labelledby="work-heading"
-      className="scroll-mt-20 border-t border-white/[0.07] py-14"
+      className="scroll-mt-20 border-t border-sky-200/[0.12] py-14"
     >
       <div className="mb-8 space-y-3">
-        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-400">
+        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-cyan-300">
           02 · Selected Work
         </p>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2
             id="work-heading"
-            className="text-2xl font-semibold tracking-tight text-zinc-100"
+            className="text-2xl font-semibold tracking-tight text-slate-50"
           >
             Engineering Highlights
           </h2>
@@ -49,16 +49,16 @@ export function ProjectsMatrix({
           <div
             role="group"
             aria-label="Filter projects by domain"
-            className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-white/[0.08] bg-[#111114] p-1 font-mono text-xs whitespace-nowrap"
+            className="glass-tray inline-flex shrink-0 items-center gap-1 rounded-xl p-1 font-mono text-xs whitespace-nowrap"
           >
             <button
               type="button"
               onClick={() => setFilter("all")}
               aria-pressed={filter === "all"}
-              className={`rounded-lg px-2.5 py-1 transition-colors ${
+              className={`rounded-lg px-2.5 py-1 transition-all ${
                 filter === "all"
-                  ? "bg-zinc-100 font-semibold text-zinc-950"
-                  : "text-zinc-400 hover:text-zinc-100"
+                  ? "bg-gradient-to-r from-teal-300 to-cyan-300 font-semibold text-slate-950"
+                  : "text-slate-300 hover:text-white"
               }`}
             >
               All ({PROJECTS.length})
@@ -67,10 +67,10 @@ export function ProjectsMatrix({
               type="button"
               onClick={() => setFilter("fullstack")}
               aria-pressed={filter === "fullstack"}
-              className={`rounded-lg px-2.5 py-1 transition-colors ${
+              className={`rounded-lg px-2.5 py-1 transition-all ${
                 filter === "fullstack"
-                  ? "bg-zinc-100 font-semibold text-zinc-950"
-                  : "text-zinc-400 hover:text-zinc-100"
+                  ? "bg-gradient-to-r from-teal-300 to-cyan-300 font-semibold text-slate-950"
+                  : "text-slate-300 hover:text-white"
               }`}
             >
               Full-Stack
@@ -79,10 +79,10 @@ export function ProjectsMatrix({
               type="button"
               onClick={() => setFilter("network")}
               aria-pressed={filter === "network"}
-              className={`rounded-lg px-2.5 py-1 transition-colors ${
+              className={`rounded-lg px-2.5 py-1 transition-all ${
                 filter === "network"
-                  ? "bg-zinc-100 font-semibold text-zinc-950"
-                  : "text-zinc-400 hover:text-zinc-100"
+                  ? "bg-gradient-to-r from-sky-300 to-indigo-300 font-semibold text-slate-950"
+                  : "text-slate-300 hover:text-white"
               }`}
             >
               NetOps
@@ -90,7 +90,7 @@ export function ProjectsMatrix({
           </div>
         </div>
 
-        <p className="max-w-[62ch] text-sm leading-relaxed text-zinc-400 [text-wrap:pretty]">
+        <p className="max-w-[62ch] text-sm leading-relaxed text-slate-300 [text-wrap:pretty]">
           Client and organizational deployments are anonymized for confidentiality. Each highlight summarizes the problem addressed, architecture approach, and core frameworks; private walkthroughs are available by request.
         </p>
       </div>
@@ -102,23 +102,26 @@ export function ProjectsMatrix({
           return (
             <li
               key={p.id}
-              className="group relative rounded-2xl border border-white/[0.08] bg-white/[0.025] p-5 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-all duration-200 hover:border-white/[0.16] hover:bg-white/[0.045] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_14px_34px_-18px_rgba(0,0,0,0.85)] lg:group-hover/list:opacity-65 lg:hover:!opacity-100"
+              className="group relative rounded-2xl border border-sky-200/[0.12] bg-slate-900/60 p-5 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-all duration-200 hover:border-cyan-300/35 hover:bg-slate-900/80 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_16px_38px_-18px_rgba(2,6,23,0.9)] lg:group-hover/list:opacity-75 lg:hover:!opacity-100"
             >
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
-                  <span className="tabular-nums text-zinc-400">
-                    {p.index} · {p.domainLabel}
+                  <span className="tabular-nums text-slate-300">
+                    <span className={isNet ? "text-sky-300" : "text-teal-300"}>
+                      {p.index}
+                    </span>{" "}
+                    · {p.domainLabel}
                   </span>
                   <span
                     className={`glass-sheen inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.12em] ${
                       isNet
-                        ? "border-sky-300/25 text-sky-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_0_18px_-8px_rgba(56,189,248,0.55)]"
-                        : "border-emerald-300/25 text-emerald-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_0_18px_-8px_rgba(52,211,153,0.55)]"
+                        ? "border-sky-300/35 text-sky-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_0_20px_-8px_rgba(56,189,248,0.6)]"
+                        : "border-teal-300/35 text-teal-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_0_20px_-8px_rgba(45,212,191,0.6)]"
                     }`}
                   >
                     <Shield
                       className={`h-3 w-3 ${
-                        isNet ? "text-sky-300" : "text-emerald-300"
+                        isNet ? "text-sky-300" : "text-teal-300"
                       }`}
                       aria-hidden="true"
                     />
@@ -126,24 +129,24 @@ export function ProjectsMatrix({
                   </span>
                 </div>
 
-                <h3 className="text-lg font-semibold tracking-tight text-zinc-100 group-hover:text-white">
+                <h3 className="text-lg font-semibold tracking-tight text-slate-50 group-hover:text-white">
                   {p.title}
                 </h3>
 
-                <dl className="grid grid-cols-1 gap-3 rounded-xl border border-white/[0.06] bg-[#0c0c0f] p-3.5 text-sm">
+                <dl className="grid grid-cols-1 gap-3 rounded-xl border border-sky-200/[0.1] bg-slate-950/60 p-3.5 text-sm">
                   <div>
-                    <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-500">
+                    <dt className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-cyan-300/90">
                       Problem Solved
                     </dt>
-                    <dd className="mt-1 leading-relaxed text-zinc-300 [text-wrap:pretty]">
+                    <dd className="mt-1 leading-relaxed text-slate-200 [text-wrap:pretty]">
                       {p.problem}
                     </dd>
                   </div>
-                  <div className="border-t border-white/[0.05] pt-3">
-                    <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-500">
+                  <div className="border-t border-sky-200/[0.08] pt-3">
+                    <dt className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-teal-300/90">
                       Engineering Highlight
                     </dt>
-                    <dd className="mt-1 leading-relaxed text-zinc-400 [text-wrap:pretty]">
+                    <dd className="mt-1 leading-relaxed text-slate-300 [text-wrap:pretty]">
                       {p.highlight}
                     </dd>
                   </div>
@@ -153,15 +156,15 @@ export function ProjectsMatrix({
                   {p.frameworks.map((fw) => (
                     <span
                       key={fw}
-                      className="rounded-md border border-white/[0.07] bg-[#16161b] px-2.5 py-0.5 font-mono text-[11px] text-zinc-300"
+                      className="rounded-md border border-sky-200/[0.14] bg-slate-800/75 px-2.5 py-0.5 font-mono text-[11px] text-cyan-100"
                     >
                       {fw}
                     </span>
                   ))}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-3.5 font-mono text-xs">
-                  <span className="text-[11px] text-zinc-500">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-sky-200/[0.1] pt-3.5 font-mono text-xs">
+                  <span className="text-[11px] text-slate-400">
                     Walkthrough &amp; demo subject to owner approval
                   </span>
 
@@ -169,7 +172,7 @@ export function ProjectsMatrix({
                     type="button"
                     onClick={() => onRequestAccess(p.demoResource)}
                     aria-label={`Request private demo for ${p.title}`}
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#17171c] px-3.5 py-1.5 font-medium text-zinc-100 transition-colors hover:border-white/[0.25] hover:bg-zinc-100 hover:text-zinc-950"
+                    className="glass-sheen inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-sky-200/[0.18] px-3.5 py-1.5 font-medium text-slate-100 transition-all hover:border-teal-300/50 hover:bg-gradient-to-r hover:from-teal-300 hover:to-cyan-300 hover:text-slate-950"
                   >
                     <Lock className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Request Private Demo</span>

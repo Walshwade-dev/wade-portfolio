@@ -93,7 +93,7 @@ export function HomeClient({ notes }: HomeClientProps) {
     <div
       ref={wrapperRef}
       onPointerMove={handlePointerMove}
-      className="relative min-h-screen bg-[#09090b] text-[#f4f4f5]"
+      className="relative min-h-screen bg-[#0b1120] text-slate-50"
     >
       <ReadingProgress />
 
@@ -129,17 +129,21 @@ export function HomeClient({ notes }: HomeClientProps) {
             aria-labelledby="about-heading"
             className="scroll-mt-20 pb-14"
           >
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-400">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-teal-300">
               01 · Overview
             </p>
             <h2
               id="about-heading"
-              className="mt-1.5 text-2xl font-semibold tracking-tight text-zinc-100"
+              className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-50 sm:text-[26px]"
             >
-              Reliable Software, FinTech &amp; Security-First Systems
+              Reliable Software,{" "}
+              <span className="bg-gradient-to-r from-teal-300 via-cyan-300 to-sky-300 bg-clip-text text-transparent">
+                FinTech
+              </span>{" "}
+              &amp; Security-First Systems
             </h2>
 
-            <div className="mt-4 space-y-4 text-sm leading-[1.7] text-zinc-400 [text-wrap:pretty] sm:text-[15px]">
+            <div className="mt-4 space-y-4 text-sm leading-[1.75] text-slate-300 [text-wrap:pretty] sm:text-[15px]">
               <p>
                 I am a software and systems engineer focused on building
                 dependable backend services, full-stack web and mobile
@@ -155,7 +159,7 @@ export function HomeClient({ notes }: HomeClientProps) {
               </p>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={() =>
@@ -163,7 +167,7 @@ export function HomeClient({ notes }: HomeClientProps) {
                     mode === "fullstack" ? "cv-swe" : "cv-ict"
                   )
                 }
-                className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-zinc-100 px-4 py-2 text-xs font-semibold text-zinc-950 transition-colors hover:bg-white"
+                className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-teal-300 via-cyan-300 to-sky-300 px-4 py-2 text-xs font-semibold text-slate-950 shadow-[0_0_24px_-6px_rgba(45,212,191,0.75)] transition-all hover:brightness-105"
               >
                 <Lock className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Request Full CV</span>
@@ -171,7 +175,7 @@ export function HomeClient({ notes }: HomeClientProps) {
 
               <a
                 href="#work"
-                className="inline-flex min-h-10 items-center rounded-xl border border-white/[0.1] bg-[#111114] px-4 py-2 font-mono text-xs text-zinc-300 transition-colors hover:border-white/[0.2] hover:text-white"
+                className="glass-sheen inline-flex min-h-10 items-center rounded-xl border border-sky-200/[0.16] px-4 py-2 font-mono text-xs text-slate-200 transition-colors hover:border-cyan-300/45 hover:text-white"
               >
                 Explore Highlights
               </a>
@@ -197,7 +201,7 @@ export function HomeClient({ notes }: HomeClientProps) {
           />
 
           {/* Whisper-quiet Editorial Footer */}
-          <footer className="border-t border-white/[0.07] py-8 font-mono text-[11px] text-zinc-500">
+          <footer className="border-t border-sky-200/[0.12] py-8 font-mono text-[11px] text-slate-400">
             <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
               <span>© 2026 Walshwade K. · UTC+3</span>
               <span>Privacy-First Portfolio · Press ⌘K</span>

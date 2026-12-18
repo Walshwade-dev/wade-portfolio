@@ -96,10 +96,10 @@ export function ReliefReferenceDialog({
         requestClose();
       }}
       onClose={onClose}
-      className={`top-layer-dialog m-auto w-[min(92vw,34rem)] overflow-hidden rounded-2xl border border-white/[0.15] bg-[#0d0e12]/85 p-0 text-zinc-100 backdrop-blur-2xl ${
+      className={`top-layer-dialog m-auto w-[min(92vw,34rem)] overflow-hidden rounded-2xl border border-sky-200/[0.18] bg-[#0d1528]/90 p-0 text-slate-50 backdrop-blur-2xl ${
         isFS
-          ? "shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_0_48px_-20px_rgba(52,211,153,0.35),0_28px_70px_-16px_rgba(0,0,0,0.92)]"
-          : "shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_0_48px_-20px_rgba(56,189,248,0.35),0_28px_70px_-16px_rgba(0,0,0,0.92)]"
+          ? "shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_0_52px_-20px_rgba(45,212,191,0.45),0_28px_70px_-16px_rgba(2,6,23,0.92)]"
+          : "shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_0_52px_-20px_rgba(56,189,248,0.45),0_28px_70px_-16px_rgba(2,6,23,0.92)]"
       }`}
     >
       <div className="relative flex items-center justify-between gap-4 border-b border-white/[0.09] bg-gradient-to-br from-white/[0.06] via-white/[0.02] to-transparent px-5 py-4">
