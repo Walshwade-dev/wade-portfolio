@@ -13,22 +13,25 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Walshwade Chokwe Kihohia | Software & Systems Engineer",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+  ),
+  title: "Walshwade K. | Software & Systems Engineer",
   description:
-    "Engineering portfolio and case studies of Walshwade Chokwe Kihohia — Python/FastAPI, TypeScript/Next.js, PostgreSQL, Safaricom M-Pesa Daraja, Cisco/Sophos NetOps automation, and zero-trust AI guardrails.",
+    "Concise engineering highlights of Walshwade K. — full-stack software engineering, FinTech integrations, network automation, and security-first systems. CVs and private demos available on request.",
   keywords: [
-    "Walshwade Chokwe Kihohia",
-    "Software Engineer Kenya",
+    "Walshwade K.",
+    "Software Engineer",
+    "Systems Engineer",
     "Full-Stack Engineer",
     "Python FastAPI",
     "TypeScript Next.js",
     "PostgreSQL",
-    "M-Pesa Daraja",
-    "Network Engineer",
-    "Cisco Netmiko",
-    "MCP Server",
+    "FinTech Systems",
+    "Network Automation",
+    "AI Security",
   ],
-  authors: [{ name: "Walshwade Chokwe Kihohia", url: "https://github.com/Walshwade-dev" }],
+  authors: [{ name: "Walshwade K." }],
 };
 
 export default function RootLayout({
@@ -41,7 +44,9 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
     >
-      <body className="min-h-full flex flex-col bg-slate-950 text-slate-100">{children}</body>
+      <body className="min-h-full flex flex-col bg-[#09090b] text-[#f4f4f5] selection:bg-zinc-100 selection:text-zinc-950">
+        {children}
+      </body>
     </html>
   );
 }

@@ -1,0 +1,47 @@
+{
+  "updatedAt": "2026-12-18T05:54:32.550704+00:00",
+  "notes": [
+    {
+      "slug": "deterministic-guardrails-before-llm-tool-calls",
+      "title": "Deterministic Guardrails Before LLM Tool Calls",
+      "date": "2026-12-17",
+      "category": "AI Security",
+      "tags": [
+        "python",
+        "ai-security",
+        "mcp",
+        "zero-trust"
+      ],
+      "summary": "Why wrapping autonomous coding agents with sub-millisecond AST and path-scope checks eliminates entire classes of prompt-injection failures before a model ever touches disk.",
+      "url": "https://wade-portfolio.vercel.app/notes/deterministic-guardrails-before-llm-tool-calls"
+    },
+    {
+      "slug": "idempotent-mobile-money-reconciliation-patterns",
+      "title": "Idempotent Mobile Money Reconciliation Patterns",
+      "date": "2026-12-15",
+      "category": "FinTech & Backend",
+      "tags": [
+        "fintech",
+        "postgresql",
+        "idempotency",
+        "distributed-systems"
+      ],
+      "summary": "Handling duplicate payment callbacks, webhook timeouts, and end-of-day drawer mismatches cleanly with idempotency keys, transactional outboxes, and exponential backoff.",
+      "url": "https://wade-portfolio.vercel.app/notes/idempotent-mobile-money-reconciliation-patterns"
+    },
+    {
+      "slug": "privacy-first-approval-gated-portfolio-architecture",
+      "title": "Approval-Gated Documents with Stateless HMAC Tokens",
+      "date": "2026-12-12",
+      "category": "Security & Web",
+      "tags": [
+        "nextjs",
+        "typescript",
+        "cryptography",
+        "opsec"
+      ],
+      "summary": "How to share sensitive PDFs and private project walkthroughs on a public portfolio without exposing static files to scrapers or standing up a heavy auth database.",
+      "url": "https://wade-portfolio.vercel.app/notes/privacy-first-approval-gated-portfolio-architecture"
+    }
+  ]
+}

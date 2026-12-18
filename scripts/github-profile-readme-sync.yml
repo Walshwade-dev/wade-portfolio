@@ -1,0 +1,57 @@
+# Drop this file into your GitHub Profile repo:
+#   Walshwade-dev/Walshwade-dev/.github/workflows/sync-learning-log.yml
+#
+# In your profile README.md, place these two markers where you want your latest notes:
+#   <!-- LEARNING-LOG:START -->
+#   <!-- LEARNING-LOG:END -->
+
+name: Sync Latest Engineering Notes
+
+on:
+  schedule:
+    - cron: "0 6 * * *" # Daily at 06:00 UTC (09:00 EAT)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-readme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch latest notes feed and update README
+        run: |
+          python3 - <<'PY'
+          import json, re, urllib.request
+          from pathlib import Path
+
+          FEED_URL = "https://raw.githubusercontent.com/Walshwade-dev/wade-portfolio/master/public/notes-feed.json"
+          with urllib.request.urlopen(FEED_URL, timeout=15) as resp:
+              data = json.loads(resp.read().decode("utf-8"))
+
+          notes = data.get("notes", [])[:5]
+          lines = ["<!-- LEARNING-LOG:START -->"]
+          for n in notes:
+              lines.append(f"- `{n['date']}` · [{n['title']}]({n['url']}) — *{n['category']}*")
+          lines.append("<!-- LEARNING-LOG:END -->")
+          block = "\n".join(lines)
+
+          readme = Path("README.md")
+          content = readme.read_text(encoding="utf-8")
+          updated = re.sub(
+              r"<!-- LEARNING-LOG:START -->[\s\S]*?<!-- LEARNING-LOG:END -->",
+              block,
+              content,
+              count=1,
+          )
+          if updated != content:
+              readme.write_text(updated, encoding="utf-8")
+          PY
+
+      - name: Commit updated README
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git diff --quiet README.md || (git add README.md && git commit -m "docs: sync latest engineering notes" && git push)

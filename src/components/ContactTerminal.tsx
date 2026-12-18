@@ -1,77 +1,128 @@
 "use client";
 
-import { Download, Mail, Phone, MessageSquare, MapPin, ExternalLink } from "lucide-react";
+import { useState } from "react";
+import { Check, Copy, FileText, Lock, Mail, ShieldCheck } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "./Icons";
 import { Mode } from "./ModeToggle";
+import { ResourceId } from "@/lib/accessResources";
 
 interface ContactTerminalProps {
   mode: Mode;
+  onRequestAccess: (resource: ResourceId) => void;
 }
 
-export function ContactTerminal({ mode }: ContactTerminalProps) {
-  const sweCvUrl = "/cv/Walshwade_Chokwe_Kihohia_CV_Software_Engineer.pdf";
-  const ictCvUrl = "/cv/Walshwade_Chokwe_Kihohia_CV_ICT_NetOps.pdf";
+export function getContactEmail(): string {
+  return ["chokwewalshwade", "gmail.com"].join("@");
+}
+
+export function ContactTerminal({
+  mode,
+  onRequestAccess,
+}: ContactTerminalProps) {
+  const [revealedEmail, setRevealedEmail] = useState<string | null>(null);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const handleCopyEmail = async () => {
+    const email = getContactEmail();
+    setRevealedEmail(email);
+    try {
+      await navigator.clipboard.writeText(email);
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 2400);
+    } catch {
+      // Clipboard unavailable; email remains visible
+    }
+  };
 
   return (
-    <section id="contact-section" className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-      <div className="rounded-3xl bg-gradient-to-b from-slate-900/90 to-slate-950 border border-slate-800 p-8 sm:p-12 shadow-2xl backdrop-blur-xl">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          {/* Left Column: Direct Outreach */}
-          <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/80 border border-cyan-800/80 text-xs font-mono text-cyan-300">
-              <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-              <span>DIRECT RECRUITER &amp; ENGINEERING OUTREACH</span>
+    <section
+      id="contact"
+      aria-labelledby="contact-heading"
+      className="scroll-mt-20 border-t border-white/[0.07] py-14"
+    >
+      <div className="mb-8">
+        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-400">
+          05 · CV &amp; Contact
+        </p>
+        <h2
+          id="contact-heading"
+          className="mt-1.5 text-2xl font-semibold tracking-tight text-zinc-100"
+        >
+          Gated CV Access &amp; Direct Outreach
+        </h2>
+      </div>
+
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
+        {/* Left: Privacy-Preserving Outreach */}
+        <div className="flex flex-col justify-between space-y-6 rounded-2xl border border-white/[0.09] bg-white/[0.03] p-6 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] md:col-span-6">
+          <div className="space-y-4">
+            <div
+              className={`glass-sheen inline-flex items-center rounded-none border border-white/[0.1] border-l-2 px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-zinc-200 ${
+                mode === "fullstack"
+                  ? "border-l-emerald-400"
+                  : "border-l-sky-400"
+              }`}
+            >
+              <span>OPEN TO SWE &amp; INFRA ROLES</span>
             </div>
 
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
-              Let&apos;s Build Reliable Systems &amp; <br />
-              <span className="bg-gradient-to-r from-cyan-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent">
-                Production-Grade Software
-              </span>
-            </h2>
-
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
-              Available for Software Engineering (Python/FastAPI, TypeScript/Next.js, PostgreSQL, FinTech/Daraja), Systems Architecture, and ICT Infrastructure / NetOps roles in Nairobi, Kenya and globally remote.
+            <p className="text-sm leading-relaxed text-zinc-300 [text-wrap:pretty]">
+              Available for Full-Stack Software Engineering, FinTech backend systems, and ICT Infrastructure / Network Automation engagements.
             </p>
 
-            <div className="space-y-3 font-mono text-xs sm:text-sm">
-              <div className="flex items-center gap-3 text-slate-300">
-                <MapPin className="w-4 h-4 text-cyan-400 shrink-0" />
-                <span>Nairobi, Kenya (East Africa Time / UTC+3)</span>
+            {/* Anti-scrape Email Reveal / Copy */}
+            <div className="rounded-xl border border-white/[0.07] bg-[#0c0c0f] p-4 font-mono text-xs">
+              <div className="flex items-center justify-between gap-2 text-zinc-400">
+                <span className="flex items-center gap-2">
+                  <Mail className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+                  <span>Direct Email</span>
+                </span>
+                <span className="inline-flex items-center gap-1 text-[10px] text-zinc-500">
+                  <Lock className="h-3 w-3" aria-hidden="true" />
+                  <span>On-demand reveal</span>
+                </span>
               </div>
-              <div className="flex items-center gap-3 text-slate-300">
-                <Mail className="w-4 h-4 text-cyan-400 shrink-0" />
-                <a href="mailto:chokwewalshwade@gmail.com" className="hover:text-cyan-400 transition-colors">
-                  chokwewalshwade@gmail.com
-                </a>
-              </div>
-              <div className="flex items-center gap-3 text-slate-300">
-                <Phone className="w-4 h-4 text-cyan-400 shrink-0" />
-                <a href="tel:+254115148000" className="hover:text-cyan-400 transition-colors">
-                  +254 115 148 000
-                </a>
+
+              <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-zinc-100 px-3.5 py-1.5 text-xs font-semibold text-zinc-950 transition-colors hover:bg-white"
+                >
+                  {copiedEmail ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Reveal &amp; Copy</span>
+                    </>
+                  )}
+                </button>
+
+                {revealedEmail && (
+                  <a
+                    href={`mailto:${revealedEmail}`}
+                    className="rounded-lg border border-white/[0.1] bg-[#17171c] px-3 py-1.5 text-xs text-zinc-200 hover:border-white/[0.2] hover:text-white"
+                  >
+                    {revealedEmail}
+                  </a>
+                )}
               </div>
             </div>
+          </div>
 
-            {/* Direct Contact Channels */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <a
-                href="https://wa.me/254115148000?text=Hello%20Walshwade,%20I%20reviewed%20your%20engineering%20portfolio%20and%20would%20like%20to%20connect."
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20 transition-all"
-              >
-                <MessageSquare className="w-4 h-4" />
-                <span>WhatsApp (+254 115 148 000)</span>
-              </a>
-
+          <div className="space-y-3 border-t border-white/[0.07] pt-4">
+            <div className="flex flex-wrap items-center gap-2.5">
               <a
                 href="https://www.linkedin.com/in/walshwade-kihohia-6b704a235/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-blue-700 hover:bg-blue-600 text-white shadow-lg shadow-blue-700/20 transition-all"
+                className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-white/[0.12] bg-[#17171c] px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-white/[0.22] hover:text-white"
               >
-                <LinkedinIcon className="w-4 h-4" />
+                <LinkedinIcon className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>LinkedIn</span>
               </a>
 
@@ -79,99 +130,68 @@ export function ContactTerminal({ mode }: ContactTerminalProps) {
                 href="https://github.com/Walshwade-dev"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all"
+                className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-white/[0.12] bg-[#17171c] px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-white/[0.22] hover:text-white"
               >
-                <GithubIcon className="w-4 h-4" />
+                <GithubIcon className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>GitHub</span>
               </a>
             </div>
+
+            <p className="flex items-start gap-2 text-xs leading-relaxed text-zinc-500">
+              <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400/80" aria-hidden="true" />
+              <span>
+                Personal particulars, full employment details, and references are omitted publicly and provided only in approved CVs.
+              </span>
+            </p>
+          </div>
+        </div>
+
+        {/* Right: Approval-Gated CV Vault */}
+        <div className="flex flex-col justify-between space-y-5 rounded-2xl border border-white/[0.09] bg-white/[0.03] p-6 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] md:col-span-6">
+          <div className="space-y-3">
+            <div className="flex w-full items-center justify-between gap-2 font-mono text-[10px]">
+              <span className="tracking-[0.08em] text-zinc-400 whitespace-nowrap">
+                CV &amp; RESUME VAULT
+              </span>
+              <span className="ml-auto text-right font-medium uppercase tracking-[0.09em] text-amber-300/90 whitespace-nowrap">
+                APPROVAL REQUIRED
+              </span>
+            </div>
+
+            <h3 className="text-base font-semibold text-zinc-100">
+              Request Tailored CV (PDF)
+            </h3>
+
+            <p className="text-xs leading-relaxed text-zinc-400">
+              Resumes are kept offline from public crawling. Clicking below submits an access request; upon approval, an expiring 24-hour download link is sent directly to your work email.
+            </p>
           </div>
 
-          {/* Right Column: Real PDF CV Download Vault */}
-          <div className="lg:col-span-5 space-y-4">
-            <div className="p-6 rounded-2xl bg-slate-950/90 border border-slate-800 text-xs font-mono space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-                <span className="font-bold text-white text-sm">CV DOWNLOAD VAULT</span>
-                <span className="text-[10px] text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-800/50">
-                  UPDATED DEC 2026
-                </span>
-              </div>
+          <div className="space-y-2.5 pt-2 font-mono text-[11px]">
+            <button
+              type="button"
+              onClick={() => onRequestAccess("cv-swe")}
+              className="flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-zinc-100 px-3.5 py-2 font-semibold text-zinc-950 transition-colors hover:bg-white whitespace-nowrap"
+            >
+              <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Request Software Engineer CV</span>
+            </button>
 
-              {/* Variant A */}
-              <div
-                id="cv-variant-a"
-                className={`p-4 rounded-xl bg-slate-900/80 border space-y-2 transition-colors ${
-                  mode === "fullstack" ? "border-cyan-500/60" : "border-slate-800"
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold text-white">Variant A: Software &amp; Systems Engineer</span>
-                  <span className="text-[10px] text-cyan-400 bg-cyan-950 px-2 py-0.5 rounded">PDF • 2P</span>
-                </div>
-                <p className="text-[11px] text-slate-400 leading-normal">
-                  Tailored for Backend/Full-Stack Python (FastAPI), TypeScript/Next.js, PostgreSQL, M-Pesa Daraja, and Applied AI roles.
-                </p>
-                <div className="flex items-center gap-2 pt-1">
-                  <a
-                    href={sweCvUrl}
-                    download="Walshwade_Chokwe_Kihohia_CV_Software_Engineer.pdf"
-                    className="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold transition-colors"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>Download PDF</span>
-                  </a>
-                  <a
-                    href={sweCvUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-1 py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors"
-                    title="Preview Software Engineer CV"
-                  >
-                    <span>Preview</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </div>
-              </div>
-
-              {/* Variant B */}
-              <div
-                id="cv-variant-b"
-                className={`p-4 rounded-xl bg-slate-900/80 border space-y-2 transition-colors ${
-                  mode === "network" ? "border-emerald-500/60" : "border-slate-800"
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold text-white">Variant B: ICT Infrastructure &amp; NetOps</span>
-                  <span className="text-[10px] text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded">PDF • 2P</span>
-                </div>
-                <p className="text-[11px] text-slate-400 leading-normal">
-                  Tailored for Network Engineer, ICT Officer, Cisco/Sophos Administrator, and Weighbridge Operations Support roles.
-                </p>
-                <div className="flex items-center gap-2 pt-1">
-                  <a
-                    href={ictCvUrl}
-                    download="Walshwade_Chokwe_Kihohia_CV_ICT_NetOps.pdf"
-                    className="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold transition-colors"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>Download PDF</span>
-                  </a>
-                  <a
-                    href={ictCvUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-1 py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors"
-                    title="Preview ICT & NetOps CV"
-                  >
-                    <span>Preview</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </div>
-              </div>
-            </div>
+            <button
+              type="button"
+              onClick={() => onRequestAccess("cv-ict")}
+              className="flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-white/[0.12] bg-[#0c0c0f] px-3.5 py-2 text-zinc-200 transition-colors hover:border-white/[0.24] hover:text-white whitespace-nowrap"
+            >
+              <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Request ICT &amp; NetOps CV</span>
+            </button>
           </div>
         </div>
       </div>
+
+      <p className="sr-only" aria-live="polite">
+        {copiedEmail ? "Contact email copied to clipboard." : ""}
+      </p>
     </section>
   );
 }

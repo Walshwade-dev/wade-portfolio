@@ -1,39 +1,399 @@
 @import "tailwindcss";
 
 :root {
-  --background: #020617;
-  --foreground: #f1f5f9;
+  color-scheme: dark;
+  --bg-canvas: #09090b;
+  --bg-surface: #111114;
+  --bg-surface-hover: #17171c;
+  --bg-inset: #0c0c0f;
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-hairline-hover: rgba(255, 255, 255, 0.16);
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --text-muted: #8e8e98;
+  --in-oklab: ;
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+  }
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--bg-canvas);
+  --color-foreground: var(--text-primary);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
-}
-
-/* Native modal dialog scroll containment & backdrop styling */
-dialog:modal {
-  overscroll-behavior: contain;
-}
-
-dialog::backdrop {
-  overflow: hidden;
-  overscroll-behavior: contain;
-  background: rgba(2, 6, 23, 0.78);
-  backdrop-filter: blur(6px);
+html {
+  scroll-behavior: smooth;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  overflow-x: clip;
+}
+
+/* Subtle dot-grid canvas */
+.bg-engineering-grid {
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    rgba(255, 255, 255, 0.065) 1px,
+    transparent 0
+  );
+  background-size: 24px 24px;
+  mask-image: radial-gradient(
+    ellipse 85% 70% at 50% 10%,
+    #000 35%,
+    rgba(0, 0, 0, 0.4) 72%,
+    transparent 100%
+  );
+}
+
+/* Satin ambient lighting + fine texture overlay for glass refraction */
+.bg-satin-aurora {
+  background:
+    radial-gradient(
+      62% 48% at 14% 12%,
+      rgba(52, 211, 153, 0.095),
+      transparent 68%
+    ),
+    radial-gradient(
+      52% 44% at 86% 24%,
+      rgba(56, 189, 248, 0.085),
+      transparent 66%
+    ),
+    radial-gradient(
+      58% 42% at 48% 92%,
+      rgba(255, 255, 255, 0.035),
+      transparent 70%
+    ),
+    linear-gradient(
+      135deg var(--in-oklab),
+      rgba(255, 255, 255, 0.028) 0%,
+      transparent 38%,
+      rgba(255, 255, 255, 0.018) 68%,
+      transparent 100%
+    );
+}
+
+/* Frosted glassmorphic surfaces inspired by Glass Effect + Bevel + Outer Glow */
+.glass-pill {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    135deg var(--in-oklab),
+    rgba(255, 255, 255, 0.11) 0%,
+    rgba(255, 255, 255, 0.04) 48%,
+    rgba(255, 255, 255, 0.018) 100%
+  );
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    0 10px 28px -12px rgba(0, 0, 0, 0.8);
+}
+
+.glass-pill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    120deg var(--in-oklab),
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.03) 38%,
+    transparent 52%
+  );
+}
+
+/* Recessed glass tray (Inner Shadow + Frosted Glass) */
+.glass-tray {
+  background: linear-gradient(
+    180deg var(--in-oklab),
+    rgba(0, 0, 0, 0.48) 0%,
+    rgba(255, 255, 255, 0.03) 100%
+  );
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.68),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.09),
+    0 12px 30px -14px rgba(0, 0, 0, 0.78);
+}
+
+/* Raised glassmorphic active toggle buttons with specular sheen + subtle outer glow */
+.glass-tab-active-fs {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    135deg var(--in-oklab),
+    rgba(52, 211, 153, 0.2) 0%,
+    rgba(255, 255, 255, 0.09) 46%,
+    rgba(16, 185, 129, 0.07) 100%
+  );
+  backdrop-filter: blur(16px) saturate(155%);
+  -webkit-backdrop-filter: blur(16px) saturate(155%);
+  border: 1px solid rgba(110, 231, 183, 0.36);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -1px 0 rgba(16, 185, 129, 0.18),
+    0 0 22px -6px rgba(52, 211, 153, 0.45),
+    0 6px 14px -6px rgba(0, 0, 0, 0.75);
+}
+
+.glass-tab-active-net {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    135deg var(--in-oklab),
+    rgba(56, 189, 248, 0.2) 0%,
+    rgba(255, 255, 255, 0.09) 46%,
+    rgba(14, 165, 233, 0.07) 100%
+  );
+  backdrop-filter: blur(16px) saturate(155%);
+  -webkit-backdrop-filter: blur(16px) saturate(155%);
+  border: 1px solid rgba(125, 211, 252, 0.36);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -1px 0 rgba(14, 165, 233, 0.18),
+    0 0 22px -6px rgba(56, 189, 248, 0.45),
+    0 6px 14px -6px rgba(0, 0, 0, 0.75);
+}
+
+/* Subtle diagonal glass reflection for raised active controls & tags */
+.glass-sheen {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    135deg var(--in-oklab),
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(255, 255, 255, 0.025) 50%,
+    rgba(255, 255, 255, 0.01) 100%
+  );
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* Brittany Chiang × Linear subtle viewport pointer ambient glow */
+.ambient-cursor-glow {
+  background: radial-gradient(
+    640px circle at var(--cursor-x, 50%) var(--cursor-y, 20%),
+    rgba(255, 255, 255, 0.04),
+    transparent 70%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-cursor-glow {
+    background: radial-gradient(
+      640px circle at 50% 15%,
+      rgba(255, 255, 255, 0.03),
+      transparent 70%
+    );
+  }
+}
+
+/* Scroll-spy left rail indicator line */
+.nav-indicator {
+  display: inline-block;
+  height: 1px;
+  width: 1.75rem;
+  background-color: rgba(255, 255, 255, 0.22);
+  transition:
+    width 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease;
+}
+
+.nav-link:hover .nav-indicator,
+.nav-link[aria-current="location"] .nav-indicator {
+  width: 3.5rem;
+  background-color: #f4f4f5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-indicator {
+    transition: background-color 0.2s ease;
+  }
+}
+
+/* Fluid editorial display heading (WCAG 1.4.4 zoom safe) */
+.display-headline {
+  font-size: clamp(2.15rem, 1.75rem + 1.8vw, 2.85rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+/* Skip link: hidden visually until keyboard focus */
+.skip-link {
+  position: fixed;
+  inset-block-start: -4rem;
+  inset-inline-start: 1rem;
+  z-index: 100;
+  padding: 0.625rem 1rem;
+  border-radius: 0.5rem;
+  background: #f4f4f5;
+  color: #09090b;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: inset-block-start 0.15s ease;
+}
+
+.skip-link:focus-visible {
+  inset-block-start: 1rem;
+}
+
+/* Accessible focus rings + Forced Colors fallback */
+:where(a:any-link, button, input, textarea, select, [tabindex="0"]):focus-visible {
+  outline: 2px solid #f4f4f5;
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  :where(a:any-link, button, input, textarea, select, [tabindex="0"]):focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* Post-interaction form validation styling (:user-invalid / :user-valid) */
+.field-input:user-invalid {
+  border-color: rgba(248, 113, 113, 0.7);
+  background-color: rgba(127, 29, 29, 0.14);
+}
+
+.field-input:user-valid {
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+.field-error-msg {
+  display: none;
+}
+
+.field-input:user-invalid + .field-error-msg {
+  display: block;
+}
+
+/* Native <dialog> top-layer entry & exit animations */
+dialog.top-layer-dialog {
+  opacity: 0;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.22s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.top-layer-dialog {
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+:is(dialog.top-layer-dialog[open]):where(:not([data-closing])) {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(dialog.top-layer-dialog[open]):where(:not([data-closing])) {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@starting-style {
+  :is(dialog.top-layer-dialog[open]):where(:not([data-closing])) {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @starting-style {
+    :is(dialog.top-layer-dialog[open]):where(:not([data-closing])) {
+      transform: translateY(8px) scale(0.98);
+    }
+  }
+}
+
+dialog.top-layer-dialog::backdrop {
+  background-color: rgba(9, 9, 11, 0);
+  backdrop-filter: blur(0px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.22s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+:is(dialog.top-layer-dialog[open]):where(:not([data-closing]))::backdrop {
+  background-color: rgba(9, 9, 11, 0.8);
+  backdrop-filter: blur(8px);
+}
+
+@starting-style {
+  :is(dialog.top-layer-dialog[open]):where(:not([data-closing]))::backdrop {
+    background-color: rgba(9, 9, 11, 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.top-layer-dialog,
+  dialog.top-layer-dialog::backdrop {
+    transition-duration: 0.1s;
+  }
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+}
+
+/* Native CSS scroll-driven reading progress bar (with JS fallback in ReadingProgress.tsx) */
+.reading-progress-bar {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 60;
+  height: 2px;
+  background: linear-gradient(90deg, #34d399, #38bdf8);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes reading-progress-grow {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .reading-progress-bar {
+      animation: reading-progress-grow auto linear;
+      animation-timeline: scroll(root block);
+    }
   }
 }
