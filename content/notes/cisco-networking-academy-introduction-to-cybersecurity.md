@@ -3,9 +3,9 @@ title: "Cisco Networking Academy — Introduction to Cybersecurity"
 date: "2026-12-18"
 category: "Cybersecurity"
 tags: ["cybersecurity", "cisco", "mccumber-cube", "cia-triad", "identity-hygiene"]
-summary: "2. Do not use your full name, parts of your address, or your phone number."
+summary: "Protect individuals, organizations, and governments from digital attacks by securing networked systems and data across every state."
 published: true
-linkedinHook: "2. Do not use your full name, parts of your address, or your phone number."
+linkedinHook: "Protect individuals, organizations, and governments from digital attacks by securing networked systems and data across every state."
 ---
 
 > Core goal: Protect individuals, organizations, and governments from digital attacks by securing networked systems and data across every state.

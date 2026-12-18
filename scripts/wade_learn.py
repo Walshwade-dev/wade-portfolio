@@ -24,14 +24,20 @@ BLOCKLIST_PATH = PORTFOLIO_DIR / ".opsec-blocklist.txt"
 TRACKER_PATH = PORTFOLIO_DIR / ".data" / "growth-tracker.json"
 
 OBSIDIAN_VAULT_DIR = Path.home() / "Documents" / "Obsidian Vault"
+OBSIDIAN_LEARNING_DIR = OBSIDIAN_VAULT_DIR / "Learning"
 OBSIDIAN_PUBLIC_DIR = OBSIDIAN_VAULT_DIR / "Public Learning"
 LINKEDIN_DRAFTS_DIR = OBSIDIAN_PUBLIC_DIR / "_linkedin_drafts"
+AUTOPUBLISH_STATE_PATH = PORTFOLIO_DIR / ".data" / "obsidian-autopublish-state.json"
 
 DEFAULT_SITE_URL = os.environ.get(
     "PORTFOLIO_SITE_URL", "https://wade-portfolio-cyan.vercel.app"
 ).rstrip("/")
 
 PUBLISH_TAG_RE = re.compile(r"(?:^|\s)#(?:publish|engineering-note)\b", re.IGNORECASE)
+PRIVATE_TAG_RE = re.compile(r"(?:^|\s)#(?:private|draft|nopublish)\b", re.IGNORECASE)
+
+# Files inside Learning/ that are personal logs, not standalone articles
+AUTOPUBLISH_SKIP_NAMES = {"daily learning log.md", "readme.md"}
 
 # Strict OPSEC regex checks applied before any note is synced to public git
 OPSEC_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
@@ -51,6 +57,10 @@ OPSEC_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         re.compile(
             r"(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY)"
         ),
+    ),
+    (
+        "Local filesystem path",
+        re.compile(r"(?:/home/[a-zA-Z0-9._-]+/|~/Documents/|wade-portfolio/private/)"),
     ),
 ]
 
@@ -92,7 +102,7 @@ def parse_frontmatter(raw: str) -> tuple[dict[str, object], str]:
 
 
 def clean_obsidian_markdown(body: str) -> tuple[str, list[str]]:
-    """Strip Obsidian comments, convert [[wikilinks]], and extract inline #tags."""
+    """Refine raw Obsidian study notes into clean, publication-ready Markdown."""
     # Remove %% obsidian comments %%
     text = re.sub(r"%%[\s\S]*?%%", "", body)
     # Remove embedded images ![[...]] that don't exist publicly
@@ -101,18 +111,63 @@ def clean_obsidian_markdown(body: str) -> tuple[str, list[str]]:
     text = re.sub(r"\[\[[^\]|]+\|([^\]]+)\]\]", r"\1", text)
     text = re.sub(r"\[\[([^\]]+)\]\]", r"\1", text)
 
-    # Extract inline tags (ignoring code blocks and headings)
     tags: list[str] = []
     out_lines: list[str] = []
     in_code = False
+    skip_section = False
+
     for line in text.splitlines():
         stripped = line.strip()
         if stripped.startswith("```"):
             in_code = not in_code
-            out_lines.append(line)
+            if not skip_section:
+                out_lines.append(line)
             continue
         if in_code:
+            if not skip_section:
+                out_lines.append(line)
+            continue
+
+        # Detect headings and skip personal TODO / continuation checklist sections
+        if re.match(r"^#{1,3}\s+", stripped):
+            lower_h = stripped.lower()
+            if any(
+                k in lower_h
+                for k in (
+                    "continuation checklist",
+                    "todo",
+                    "upcoming",
+                    "archived assets",
+                    "private notes",
+                )
+            ):
+                skip_section = True
+                continue
+            skip_section = False
+
+            # Demote H1 inside body to H2 (page already renders H1)
+            if re.match(r"^#\s+", stripped):
+                line = "#" + line
             out_lines.append(line)
+            continue
+
+        if skip_section:
+            continue
+
+        # Drop standalone horizontal rules (reader uses crisp heading spacing)
+        if re.fullmatch(r"[-*_]{3,}", stripped):
+            continue
+
+        # Drop unchecked personal study task checkboxes
+        if re.match(r"^[-*]\s+\[\s\]\s+", stripped):
+            continue
+
+        # Drop internal archive/vault bookkeeping bullets
+        if re.match(
+            r"^[-*]\s+\*\*(?:Archived Assets|Portfolio Vault|Local Path|Private CV)\s*:?\*\*",
+            stripped,
+            re.IGNORECASE,
+        ):
             continue
 
         # Collect inline hashtags not at start of heading
@@ -120,17 +175,17 @@ def clean_obsidian_markdown(body: str) -> tuple[str, list[str]]:
             found = re.findall(r"(?:^|\s)#([A-Za-z][A-Za-z0-9_-]{1,30})\b", line)
             for t in found:
                 tl = t.lower()
-                if tl not in ("publish", "engineering-note") and tl not in tags:
+                if (
+                    tl not in ("publish", "engineering-note", "private", "draft")
+                    and tl not in tags
+                ):
                     tags.append(tl)
-            # Strip trigger tags (#publish / #engineering-note) from rendered prose
             line = PUBLISH_TAG_RE.sub("", line).rstrip()
-            # If the line only held hashtags, drop it so prose stays crisp
             if stripped and re.fullmatch(r"(?:#[A-Za-z][A-Za-z0-9_-]*\s*)+", stripped):
                 continue
 
-        # Demote top-level H1 inside body to H2 (page already renders H1 title)
-        if re.match(r"^#\s+", stripped):
-            line = "#" + line
+        # Convert angle-bracket bare URLs <https://...> into clean markdown links
+        line = re.sub(r"<(https?://[^>]+)>", r"[\1](\1)", line)
 
         out_lines.append(line)
 
@@ -152,14 +207,23 @@ def infer_category(title: str, body: str, tags: list[str]) -> str:
 
 
 def infer_summary(body: str, fallback_title: str) -> str:
+    # Prefer an opening blockquote summary if present (e.g. "> Core goal: ...")
+    for line in body.splitlines()[:6]:
+        s = line.strip()
+        if s.startswith("> "):
+            quote = re.sub(r"^>\s*(?:Core goal:\s*)?", "", s, flags=re.IGNORECASE).strip()
+            quote = re.sub(r"[`*_]", "", quote)
+            if len(quote) >= 24:
+                return quote[:195].rstrip() + ("..." if len(quote) > 195 else "")
+
     for line in body.splitlines():
         s = line.strip()
-        if not s or s.startswith(("#", ">", "```", "-", "*", "1.")):
+        if not s or s.startswith(("#", ">", "```", "-", "*")) or re.match(r"^\d+\.\s+", s):
             continue
         plain = re.sub(r"[`*_]", "", s)
         plain = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", plain)
         if len(plain) >= 24:
-            return plain[:190].rstrip() + ("..." if len(plain) > 190 else "")
+            return plain[:195].rstrip() + ("..." if len(plain) > 195 else "")
     return f"Engineering study notes and key takeaways on {fallback_title}."
 
 
@@ -185,13 +249,28 @@ def format_obsidian_note_as_blog(
     default_title = re.sub(r"\.+", " ", src_path.stem).replace("_", " ").strip()
     title = str(data.get("title") or h1_title or default_title).strip()
     mtime_date = dt.date.fromtimestamp(src_path.stat().st_mtime).isoformat()
-    date = str(data.get("date") or mtime_date).strip()
+    date = str(
+        data.get("date")
+        or data.get("updated")
+        or data.get("completed")
+        or data.get("started")
+        or mtime_date
+    ).strip()
+
+    # Folder name under Learning/<Category>/ gives a crisp category default
+    folder_category = ""
+    try:
+        rel_learning = src_path.relative_to(OBSIDIAN_LEARNING_DIR)
+        if len(rel_learning.parts) >= 2:
+            folder_category = rel_learning.parts[0]
+    except ValueError:
+        pass
 
     existing_tags = data.get("tags") if isinstance(data.get("tags"), list) else []
     merged_tags: list[str] = []
     for t in (tags_override or []) + [str(x).lower() for x in existing_tags] + inline_tags:
         clean_t = re.sub(r"[^a-z0-9-]", "", t.lower())
-        if clean_t and clean_t not in ("publish", "engineering-note") and clean_t not in merged_tags:
+        if clean_t and clean_t not in ("publish", "engineering-note", "private", "draft") and clean_t not in merged_tags:
             merged_tags.append(clean_t)
     if not merged_tags:
         merged_tags = ["learning", "engineering"]
@@ -199,6 +278,7 @@ def format_obsidian_note_as_blog(
     category = (
         category_override
         or (str(data.get("category")).strip() if data.get("category") else "")
+        or folder_category
         or infer_category(title, cleaned_body, merged_tags)
     )
     summary = (
@@ -212,7 +292,19 @@ def format_obsidian_note_as_blog(
         else summary
     )
 
-    slug = slugify(title if not data.get("slug") else str(data["slug"]))
+    in_public_dir = False
+    try:
+        src_path.relative_to(OBSIDIAN_PUBLIC_DIR)
+        in_public_dir = True
+    except ValueError:
+        pass
+
+    slug_source = (
+        str(data["slug"])
+        if data.get("slug")
+        else (src_path.stem if in_public_dir else title)
+    )
+    slug = slugify(slug_source)
     tags_yaml = ", ".join(f'"{t}"' for t in merged_tags[:6])
     safe_title = title.replace('"', "'")
     safe_summary = summary.replace('"', "'")
@@ -816,6 +908,136 @@ def cmd_status(_args: argparse.Namespace) -> int:
     return 0
 
 
+def is_note_auto_publishable(path: Path) -> bool:
+    """True for notes inside Obsidian Learning/ (unless marked #private/#draft/published:false) or any note marked #publish."""
+    if path.name.lower() in AUTOPUBLISH_SKIP_NAMES:
+        return False
+    raw = path.read_text(encoding="utf-8", errors="ignore")
+    data, body = parse_frontmatter(raw)
+    if data.get("published") is False or data.get("publish") is False:
+        return False
+    if PRIVATE_TAG_RE.search(body):
+        return False
+
+    # Explicit opt-in anywhere in vault
+    if data.get("published") is True or data.get("publish") is True or PUBLISH_TAG_RE.search(body):
+        return True
+
+    # Automatic pickup for notes inside Obsidian Vault/Learning/**
+    try:
+        path.relative_to(OBSIDIAN_LEARNING_DIR)
+        return True
+    except ValueError:
+        return False
+
+
+def send_desktop_notification(title: str, body: str) -> None:
+    if shutil.which("notify-send"):
+        try:
+            subprocess.run(["notify-send", "-a", "wade-learn", title, body], check=False)
+        except OSError:
+            pass
+
+
+def cmd_autopublish(args: argparse.Namespace) -> int:
+    """Automatic refiner & publisher for Obsidian Learning/ + #publish notes (safe for systemd timer)."""
+    import hashlib
+    import time
+
+    OBSIDIAN_PUBLIC_DIR.mkdir(parents=True, exist_ok=True)
+    CONTENT_NOTES_DIR.mkdir(parents=True, exist_ok=True)
+    LINKEDIN_DRAFTS_DIR.mkdir(parents=True, exist_ok=True)
+    AUTOPUBLISH_STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+    state: dict[str, str] = {}
+    if AUTOPUBLISH_STATE_PATH.exists():
+        try:
+            loaded = json.loads(AUTOPUBLISH_STATE_PATH.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                state = {str(k): str(v) for k, v in loaded.items()}
+        except (json.JSONDecodeError, OSError):
+            state = {}
+
+    now_ts = time.time()
+    min_age = 0 if args.now else args.min_age
+
+    changed_slugs: list[str] = []
+    blocked_notes: list[str] = []
+    skipped_fresh = 0
+
+    for path in iter_vault_markdown_files():
+        if not is_note_auto_publishable(path):
+            continue
+
+        rel_key = str(path.relative_to(OBSIDIAN_VAULT_DIR))
+        raw_bytes = path.read_bytes()
+        digest = hashlib.sha256(raw_bytes).hexdigest()
+
+        if not args.force and state.get(rel_key) == digest:
+            continue
+
+        # Debounce: wait until user stops typing in Obsidian
+        age = now_ts - path.stat().st_mtime
+        if age < min_age:
+            skipped_fresh += 1
+            continue
+
+        slug, meta, body, rendered = format_obsidian_note_as_blog(path, publish_flag=True)
+        if len(body.strip()) < 220:
+            # Too short / still a stub
+            continue
+
+        errors = opsec_scan(rendered, rel_key)
+        if errors:
+            blocked_notes.extend(errors)
+            continue
+
+        dest = CONTENT_NOTES_DIR / f"{slug}.md"
+        prev_content = dest.read_text(encoding="utf-8") if dest.exists() else ""
+        if prev_content != rendered:
+            dest.write_text(rendered, encoding="utf-8")
+            draft = build_linkedin_draft(slug, meta, body, args.site_url.rstrip("/"))
+            (LINKEDIN_DRAFTS_DIR / f"{slug}.txt").write_text(draft + "\n", encoding="utf-8")
+            changed_slugs.append(slug)
+
+        state[rel_key] = digest
+
+    AUTOPUBLISH_STATE_PATH.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+
+    if blocked_notes:
+        print("OPSEC Guard skipped sensitive note(s):", file=sys.stderr)
+        for err in blocked_notes:
+            print(f"  - {err}", file=sys.stderr)
+        if args.notify:
+            send_desktop_notification(
+                "wade-learn OPSEC Guard",
+                f"Skipped {len(blocked_notes)} finding(s). Check terminal or sanitize note.",
+            )
+
+    if not changed_slugs:
+        if skipped_fresh:
+            print(f"Waiting for {skipped_fresh} recently edited note(s) to settle (debounce {min_age}s).")
+        else:
+            print("All eligible Obsidian learning notes are already up to date.")
+        return 0
+
+    feed = rebuild_feed(args.site_url.rstrip("/"))
+    print(f"Refined & staged {len(changed_slugs)} note(s): {', '.join(changed_slugs)} (Total live: {len(feed)})")
+
+    if args.push:
+        rc = git_commit_and_push_notes(changed_slugs)
+        if rc != 0:
+            return rc
+
+    if args.notify:
+        send_desktop_notification(
+            "Engineering Notes Updated",
+            f"Published {', '.join(changed_slugs[:2])} to portfolio & drafted LinkedIn post.",
+        )
+
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         prog="wade-learn",
@@ -848,6 +1070,18 @@ def main() -> int:
     p_sync.add_argument("--copy", action="store_true", help="Copy newest LinkedIn post draft to clipboard")
     p_sync.add_argument("--site-url", default=DEFAULT_SITE_URL, help="Live portfolio base URL")
     p_sync.set_defaults(func=cmd_sync)
+
+    p_auto = sub.add_parser(
+        "autopublish",
+        help="Automatically refine and publish new/updated Obsidian Learning/ notes (used by systemd timer)",
+    )
+    p_auto.add_argument("--push", action="store_true", help="Commit & push refined notes to GitHub (triggers Vercel deploy)")
+    p_auto.add_argument("--now", action="store_true", help="Skip the 2-minute typing debounce")
+    p_auto.add_argument("--force", action="store_true", help="Re-process even if unchanged")
+    p_auto.add_argument("--min-age", type=int, default=120, help="Seconds since last edit before publishing (default 120)")
+    p_auto.add_argument("--notify", action="store_true", help="Send desktop notification on publish or OPSEC block")
+    p_auto.add_argument("--site-url", default=DEFAULT_SITE_URL, help="Live portfolio base URL")
+    p_auto.set_defaults(func=cmd_autopublish)
 
     p_badge = sub.add_parser("badge", help="Compress a PNG/JPG/PDF badge and attach it to My Learning Progress")
     p_badge.add_argument("file", help="Path to badge image or certificate PDF")
