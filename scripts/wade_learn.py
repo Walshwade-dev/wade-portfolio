@@ -23,7 +23,7 @@ TRACKER_PATH = PORTFOLIO_DIR / ".data" / "growth-tracker.json"
 OBSIDIAN_PUBLIC_DIR = Path.home() / "Documents" / "Obsidian Vault" / "Public Learning"
 LINKEDIN_DRAFTS_DIR = OBSIDIAN_PUBLIC_DIR / "_linkedin_drafts"
 
-DEFAULT_SITE_URL = os.environ.get("PORTFOLIO_SITE_URL", "https://wade-portfolio.vercel.app").rstrip("/")
+DEFAULT_SITE_URL = os.environ.get("PORTFOLIO_SITE_URL", "https://wade-portfolio-cyan.vercel.app").rstrip("/")
 
 # Strict OPSEC regex checks applied before any note is synced to public git
 OPSEC_PATTERNS: list[tuple[str, re.Pattern[str]]] = [

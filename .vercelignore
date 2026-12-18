@@ -1,0 +1,10 @@
+# Keep secrets, local runtime state, and source templates out of Vercel uploads
+# while allowing private/cv/*.pdf to bundle server-side into /api/access/download.
+node_modules
+.next
+.git
+.env*
+.data
+.opsec-blocklist.txt
+private/cv_source
+*.tsbuildinfo
