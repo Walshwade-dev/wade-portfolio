@@ -42,7 +42,35 @@ export function RequestAccessDialog({
   const isOpen = resource !== null;
   const selectedResource: ResourceId = cvOverride ?? resource ?? "cv-swe";
   const activeSpec = ACCESS_RESOURCES[selectedResource];
-  const isCvRequest = activeSpec?.kind === "cv";
+  const resourceKind = activeSpec?.kind ?? "cv";
+  const isCvRequest = resourceKind === "cv";
+
+  const dialogBadgeLabel =
+    resourceKind === "cv"
+      ? "Approval-Gated CV"
+      : resourceKind === "cert"
+      ? "Protected Credential View"
+      : resourceKind === "contact"
+      ? "Gated Direct Contact"
+      : "Private Demo Request";
+
+  const dialogDescription =
+    resourceKind === "cv"
+      ? "CVs and personal credentials are not directly downloadable. Submit your details below; once approved, a 24-hour signed download link will be issued to your email."
+      : resourceKind === "cert"
+      ? "Full-resolution certificates, registration numbers, and verification links are kept private to protect against credential scraping. Submit your details below; upon owner approval, a 24-hour signed viewing link will be issued."
+      : resourceKind === "contact"
+      ? "Personal email addresses are omitted from public pages. Submit your details below to request direct email contact from Walshwade K."
+      : "Project deployments and source internals are confidential to their organizations. Submit your details to request a vetted private walkthrough or sandbox session.";
+
+  const notePlaceholder =
+    resourceKind === "cv"
+      ? "Role or team you are hiring for..."
+      : resourceKind === "cert"
+      ? "Purpose of credential verification (e.g., background check, hiring review)..."
+      : resourceKind === "contact"
+      ? "Role, project inquiry, or brief message..."
+      : "What aspects of the system would you like to review?";
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -179,9 +207,9 @@ export function RequestAccessDialog({
     >
       <div className="flex items-start justify-between gap-4 border-b border-white/[0.08] px-5 py-4">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-emerald-400">
+          <div className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-brand-cyan">
             <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{isCvRequest ? "Approval-Gated CV" : "Private Demo Request"}</span>
+            <span>{dialogBadgeLabel}</span>
           </div>
           <h2
             id="request-access-title"
@@ -204,11 +232,9 @@ export function RequestAccessDialog({
       <div className="p-5">
         <p
           id="request-access-desc"
-          className="text-xs leading-relaxed text-zinc-400"
+          className="text-xs leading-relaxed text-[#c8d7e3]"
         >
-          {isCvRequest
-            ? "CVs and personal credentials are not directly downloadable. Submit your details below; once approved, a 24-hour signed download link will be issued to your email."
-            : "Project deployments and source internals are confidential to their organizations. Submit your details to request a vetted private walkthrough or sandbox session."}
+          {dialogDescription}
         </p>
 
         {isCvRequest && !submittedResult && (
@@ -415,11 +441,7 @@ export function RequestAccessDialog({
                 maxLength={400}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder={
-                  isCvRequest
-                    ? "Role or team you are hiring for..."
-                    : "What aspects of the system would you like to review?"
-                }
+                placeholder={notePlaceholder}
                 className="mt-1.5 w-full resize-none rounded-xl border border-white/[0.1] bg-[#0c0c0f] px-3.5 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
               />
             </div>

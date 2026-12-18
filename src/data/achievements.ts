@@ -1,4 +1,5 @@
 import rawAchievements from "./achievements.json";
+import type { ResourceId } from "@/lib/accessResources";
 
 export type AchievementCategory =
   | "Cybersecurity"
@@ -19,9 +20,9 @@ export interface AchievementItem {
   badgeType: string;
   highlight?: boolean;
   summary: string;
-  verificationUrl?: string;
   badgeImage?: string;
   badgeOrientation?: "landscape" | "square" | "portrait";
+  resourceId?: ResourceId;
   skills: string[];
 }
 

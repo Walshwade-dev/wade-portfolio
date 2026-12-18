@@ -2,6 +2,7 @@ User-agent: *
 Disallow: /approvals
 Disallow: /api/
 Disallow: /cv/
+Disallow: /badges/
 
 User-agent: GPTBot
 Disallow: /

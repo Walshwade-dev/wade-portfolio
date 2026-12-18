@@ -25,6 +25,10 @@ const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_MAX = 5;
 const rateBuckets = new Map<string, number[]>();
 
+const ADMIN_FAIL_WINDOW_MS = 15 * 60 * 1000;
+const ADMIN_FAIL_MAX = 8;
+const adminFailBuckets = new Map<string, number[]>();
+
 export function checkRateLimit(ip: string): boolean {
   const now = Date.now();
   const timestamps = (rateBuckets.get(ip) ?? []).filter(
@@ -37,6 +41,24 @@ export function checkRateLimit(ip: string): boolean {
   timestamps.push(now);
   rateBuckets.set(ip, timestamps);
   return true;
+}
+
+export function isAdminRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const recent = (adminFailBuckets.get(ip) ?? []).filter(
+    (ts) => now - ts < ADMIN_FAIL_WINDOW_MS
+  );
+  adminFailBuckets.set(ip, recent);
+  return recent.length >= ADMIN_FAIL_MAX;
+}
+
+export function recordAdminAuthFailure(ip: string): void {
+  const now = Date.now();
+  const recent = (adminFailBuckets.get(ip) ?? []).filter(
+    (ts) => now - ts < ADMIN_FAIL_WINDOW_MS
+  );
+  recent.push(now);
+  adminFailBuckets.set(ip, recent);
 }
 
 export async function listStoredRequests(): Promise<StoredAccessRequest[]> {

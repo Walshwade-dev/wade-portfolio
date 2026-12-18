@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   BookOpen,
-  Copy,
   FileText,
   Lock,
+  Mail,
   Monitor,
   Search,
   Sparkles,
@@ -27,7 +27,6 @@ interface CommandPaletteProps {
   onClose: () => void;
   onRequestAccess: (resource: ResourceId) => void;
   onModeChange: (mode: Mode) => void;
-  onCopyEmail: () => void;
   notes: NoteMeta[];
 }
 
@@ -50,7 +49,6 @@ export function CommandPalette({
   onClose,
   onRequestAccess,
   onModeChange,
-  onCopyEmail,
   notes,
 }: CommandPaletteProps) {
   const router = useRouter();
@@ -78,12 +76,12 @@ export function CommandPalette({
         run: () => onRequestAccess("cv-ict"),
       },
       {
-        id: "copy-email",
+        id: "req-contact",
         group: "Gated CVs & Contact",
-        label: "Copy Direct Contact Email",
-        hint: "Clipboard",
-        keywords: "copy email mail contact",
-        run: onCopyEmail,
+        label: "Request Direct Contact Email",
+        hint: "Approval Required",
+        keywords: "email mail contact recruiter reach out",
+        run: () => onRequestAccess("contact-direct"),
       },
     ];
 
@@ -184,7 +182,7 @@ export function CommandPalette({
       ...sectionItems,
       ...modeItems,
     ];
-  }, [notes, onCopyEmail, onModeChange, onRequestAccess, router]);
+  }, [notes, onModeChange, onRequestAccess, router]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -310,8 +308,8 @@ export function CommandPalette({
                   : item.group === "Focus Mode"
                   ? Monitor
                   : item.group === "Gated CVs & Contact"
-                  ? item.id === "copy-email"
-                    ? Copy
+                  ? item.id === "req-contact"
+                    ? Mail
                     : FileText
                   : ArrowRight;
 

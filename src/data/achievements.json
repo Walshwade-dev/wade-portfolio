@@ -10,8 +10,8 @@
     "badgeType": "W3C OpenBadge v3",
     "highlight": true,
     "summary": "Verified critical infrastructure security fundamentals, OT/ICS asset protection principles, and ICIP assessment.",
-    "verificationUrl": "https://learn.opswatacademy.com/certificate/Lp0lgV84TA",
-    "badgeImage": "/badges/opswat-icip.webp",
+    "badgeImage": "/badges/previews/opswat-icip.webp",
+    "resourceId": "cert-opswat-icip",
     "skills": ["Critical Infrastructure", "OT/ICS Security", "CIP Fundamentals"]
   },
   {
@@ -21,11 +21,11 @@
     "date": "2026-07-07",
     "category": "Cloud & Infra",
     "status": "completed",
-    "badgeType": "Credly Verified Badge",
+    "badgeType": "Verified Digital Badge",
     "summary": "Core network communication models, IPv4/IPv6 addressing, router/switch fundamentals, wireless configuration, and LAN troubleshooting.",
-    "verificationUrl": "https://www.credly.com/badges/0fb734ae-57b7-4a91-8c41-00f96de691e0",
-    "badgeImage": "/badges/cisco-networking-basics.webp",
+    "badgeImage": "/badges/previews/cisco-networking-basics.webp",
     "badgeOrientation": "square",
+    "resourceId": "cert-cisco-networking",
     "skills": ["IPv4 / IPv6", "Routing & Switching", "Network Protocols", "LAN Diagnostics"]
   },
   {
@@ -37,7 +37,8 @@
     "status": "completed",
     "badgeType": "Certificate",
     "summary": "PC architecture diagnostics, preventive hardware maintenance, and electrical/ESD safety standards.",
-    "badgeImage": "/badges/cisco-hw-basics.webp",
+    "badgeImage": "/badges/previews/cisco-hw-basics.webp",
+    "resourceId": "cert-cisco-hw",
     "skills": ["Hardware Diagnostics", "Preventive Maintenance", "Safety Standards"]
   },
   {
@@ -50,8 +51,9 @@
     "status": "completed",
     "badgeType": "Statutory Accreditation",
     "summary": "National statutory ICT professional registration covering enterprise systems engineering and public sector standards.",
-    "badgeImage": "/badges/icta-registered.webp",
+    "badgeImage": "/badges/previews/icta-registered.webp",
     "badgeOrientation": "portrait",
+    "resourceId": "cert-icta",
     "skills": ["ICT Standards", "Enterprise Systems", "Public Sector Compliance"]
   },
   {
@@ -64,7 +66,8 @@
     "status": "completed",
     "badgeType": "Certificate",
     "summary": "Physical and logical access controls, least-privilege enforcement, identity proofing, and RBAC architectures.",
-    "badgeImage": "/badges/isc2-cc-domain3.webp",
+    "badgeImage": "/badges/previews/isc2-cc-domain3.webp",
+    "resourceId": "cert-isc2-d3",
     "skills": ["Access Control", "Zero-Trust", "Identity & RBAC"]
   },
   {
@@ -77,7 +80,8 @@
     "status": "completed",
     "badgeType": "Certificate",
     "summary": "Incident triage playbooks, disaster recovery continuity planning, and mission-critical uptime resilience.",
-    "badgeImage": "/badges/isc2-cc-domain2.webp",
+    "badgeImage": "/badges/previews/isc2-cc-domain2.webp",
+    "resourceId": "cert-isc2-d2",
     "skills": ["Incident Response", "BCP / DR", "Resilience"]
   },
   {
@@ -89,7 +93,8 @@
     "status": "completed",
     "badgeType": "Program Certificate",
     "summary": "Six-month intensive track covering cloud infrastructure, IAM, containers, and scalable deployment patterns.",
-    "badgeImage": "/badges/google-gads-cloud.webp",
+    "badgeImage": "/badges/previews/google-gads-cloud.webp",
+    "resourceId": "cert-gads",
     "skills": ["Google Cloud", "Cloud Architecture", "Containers & Ops"]
   },
   {
@@ -101,13 +106,14 @@
     "status": "completed",
     "badgeType": "Certificate",
     "summary": "Structured workbook modeling, audit formulas, and automated operational reporting workflows.",
-    "badgeImage": "/badges/365-excel-data.webp",
+    "badgeImage": "/badges/previews/365-excel-data.webp",
+    "resourceId": "cert-365-excel",
     "skills": ["Data Modeling", "Reporting Automation", "Analytics"]
   },
   {
     "id": "ku-bsc-math-cs",
     "title": "BSc. Mathematics & Computer Science",
-    "issuer": "Kenyatta University",
+    "issuer": "Accredited University",
     "date": "2022-07",
     "category": "Accreditation",
     "status": "completed",

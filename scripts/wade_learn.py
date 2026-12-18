@@ -18,7 +18,8 @@ from pathlib import Path
 PORTFOLIO_DIR = Path(__file__).resolve().parent.parent
 CONTENT_NOTES_DIR = PORTFOLIO_DIR / "content" / "notes"
 FEED_JSON_PATH = PORTFOLIO_DIR / "public" / "notes-feed.json"
-BADGES_DIR = PORTFOLIO_DIR / "public" / "badges"
+BADGES_PRIVATE_DIR = PORTFOLIO_DIR / "private" / "badges"
+BADGES_PREVIEW_DIR = PORTFOLIO_DIR / "public" / "badges" / "previews"
 ACHIEVEMENTS_JSON = PORTFOLIO_DIR / "src" / "data" / "achievements.json"
 BLOCKLIST_PATH = PORTFOLIO_DIR / ".opsec-blocklist.txt"
 TRACKER_PATH = PORTFOLIO_DIR / ".data" / "growth-tracker.json"
@@ -736,9 +737,11 @@ def cmd_badge(args: argparse.Namespace) -> int:
         print("ImageMagick (`magick`) is required to compress badges.", file=sys.stderr)
         return 1
 
-    BADGES_DIR.mkdir(parents=True, exist_ok=True)
+    BADGES_PRIVATE_DIR.mkdir(parents=True, exist_ok=True)
+    BADGES_PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
     target_id = slugify(args.achievement_id)
-    dest = BADGES_DIR / f"{target_id}.webp"
+    private_dest = BADGES_PRIVATE_DIR / f"{target_id}.webp"
+    preview_dest = BADGES_PREVIEW_DIR / f"{target_id}.webp"
 
     if src.suffix.lower() == ".pdf":
         if not shutil.which("pdftoppm"):
@@ -752,16 +755,33 @@ def cmd_badge(args: argparse.Namespace) -> int:
             )
             png = prefix.parent / "page-1.png"
             subprocess.run(
-                ["magick", str(png), "-resize", "1400x1400>", "-quality", "84", str(dest)],
+                ["magick", str(png), "-strip", "-resize", "1400x1400>", "-quality", "84", str(private_dest)],
                 check=True,
             )
     else:
         subprocess.run(
-            ["magick", str(src), "-resize", "1400x1400>", "-quality", "84", str(dest)],
+            ["magick", str(src), "-strip", "-resize", "1400x1400>", "-quality", "84", str(private_dest)],
             check=True,
         )
 
-    rel_url = f"/badges/{dest.name}"
+    # Generate stripped, downscaled, blurred preview for public miniature display (PII/IDs unrecoverable)
+    subprocess.run(
+        [
+            "magick",
+            str(private_dest),
+            "-strip",
+            "-resize",
+            "180x130>",
+            "-blur",
+            "0x2.8",
+            "-quality",
+            "72",
+            str(preview_dest),
+        ],
+        check=True,
+    )
+
+    rel_url = f"/badges/previews/{preview_dest.name}"
     items = json.loads(ACHIEVEMENTS_JSON.read_text(encoding="utf-8"))
     matched = False
     for item in items:
@@ -771,10 +791,13 @@ def cmd_badge(args: argparse.Namespace) -> int:
             break
     if matched:
         ACHIEVEMENTS_JSON.write_text(json.dumps(items, indent=2) + "\n", encoding="utf-8")
-        print(f"Attached {rel_url} ({dest.stat().st_size // 1024} KB) to achievement `{args.achievement_id}`.")
+        print(
+            f"Saved full-res certificate to private vault ({private_dest.stat().st_size // 1024} KB) "
+            f"and attached redacted preview {rel_url} ({preview_dest.stat().st_size} B) to `{args.achievement_id}`."
+        )
     else:
-        print(f"Saved compressed badge to {dest} ({dest.stat().st_size // 1024} KB).")
-        print(f"Note: achievement id `{args.achievement_id}` not found in achievements.json; add \"badgeImage\": \"{rel_url}\" manually.")
+        print(f"Saved full-res certificate to {private_dest} and redacted preview to {preview_dest}.")
+        print(f"Note: achievement id `{args.achievement_id}` not found in achievements.json; add \"badgeImage\": \"{rel_url}\" and a `resourceId` in src/lib/accessResources.ts.")
     return 0
 
 

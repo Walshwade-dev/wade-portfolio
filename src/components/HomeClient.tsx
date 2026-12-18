@@ -1,13 +1,13 @@
 "use client";
 
-import { PointerEvent, useCallback, useEffect, useRef, useState } from "react";
+import { PointerEvent, useEffect, useRef, useState } from "react";
 import { Lock } from "lucide-react";
 import { Mode } from "@/components/ModeToggle";
 import { SectionId, SidebarRail } from "@/components/SidebarRail";
 import { ProjectsMatrix } from "@/components/ProjectsMatrix";
 import { CapabilitiesSection } from "@/components/CapabilitiesSection";
 import { LearningLogSection } from "@/components/LearningLogSection";
-import { ContactTerminal, getContactEmail } from "@/components/ContactTerminal";
+import { ContactTerminal } from "@/components/ContactTerminal";
 import { CommandPalette } from "@/components/CommandPalette";
 import { RequestAccessDialog } from "@/components/RequestAccessDialog";
 import { ReadingProgress } from "@/components/ReadingProgress";
@@ -34,17 +34,6 @@ export function HomeClient({ notes }: HomeClientProps) {
   const [requestedResource, setRequestedResource] = useState<ResourceId | null>(
     null
   );
-  const [emailCopied, setEmailCopied] = useState(false);
-
-  const handleCopyEmail = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(getContactEmail());
-      setEmailCopied(true);
-      setTimeout(() => setEmailCopied(false), 2400);
-    } catch {
-      // Clipboard unavailable in restricted browser context
-    }
-  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -187,7 +176,10 @@ export function HomeClient({ notes }: HomeClientProps) {
           />
 
           {/* 03 · Capabilities & General Credentials */}
-          <CapabilitiesSection mode={mode} />
+          <CapabilitiesSection
+            mode={mode}
+            onRequestAccess={(resource) => setRequestedResource(resource)}
+          />
 
           {/* 04 · Learning Log / Engineering Notes */}
           <LearningLogSection notes={notes} />
@@ -213,7 +205,6 @@ export function HomeClient({ notes }: HomeClientProps) {
         onClose={() => setIsPaletteOpen(false)}
         onRequestAccess={(resource) => setRequestedResource(resource)}
         onModeChange={setMode}
-        onCopyEmail={handleCopyEmail}
         notes={notes}
       />
 
@@ -221,10 +212,6 @@ export function HomeClient({ notes }: HomeClientProps) {
         resource={requestedResource}
         onClose={() => setRequestedResource(null)}
       />
-
-      <p className="sr-only" aria-live="polite">
-        {emailCopied ? "Contact email copied to clipboard." : ""}
-      </p>
     </div>
   );
 }

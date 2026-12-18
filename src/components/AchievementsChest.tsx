@@ -2,14 +2,12 @@
 
 import { useState } from "react";
 import {
-  ArrowUpRight,
   Award,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   Clock,
   Lock,
-  Maximize2,
   PackageOpen,
   ShieldCheck,
 } from "lucide-react";
@@ -18,11 +16,12 @@ import {
   AchievementCategory,
   AchievementItem,
 } from "@/data/achievements";
+import { ResourceId } from "@/lib/accessResources";
 import { Mode } from "./ModeToggle";
-import { BadgePreviewDialog } from "./BadgePreviewDialog";
 
 interface AchievementsChestProps {
   mode: Mode;
+  onRequestAccess: (resource: ResourceId) => void;
 }
 
 const CATEGORIES: ("All" | AchievementCategory)[] = [
@@ -36,12 +35,14 @@ const CATEGORIES: ("All" | AchievementCategory)[] = [
 function LearningProgressRow({
   item,
   spotlight = false,
-  onPreviewBadge,
+  onRequestAccess,
 }: {
   item: AchievementItem;
   spotlight?: boolean;
-  onPreviewBadge: (item: AchievementItem) => void;
+  onRequestAccess: (resource: ResourceId) => void;
 }) {
+  const gatedResource = item.resourceId;
+
   return (
     <article
       className={`rounded-xl border p-4 transition-colors ${
@@ -98,27 +99,28 @@ function LearningProgressRow({
               ))}
             </div>
 
-            {item.verificationUrl && (
-              <a
-                href={item.verificationUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-brand-cyan transition-colors hover:text-brand-white"
+            {gatedResource && (
+              <button
+                type="button"
+                onClick={() => onRequestAccess(gatedResource)}
+                className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-brand-cyan transition-colors hover:text-brand-white"
               >
-                <span>Verify Credential</span>
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
+                <Lock className="h-3 w-3" aria-hidden="true" />
+                <span>Request Full View</span>
+              </button>
             )}
           </div>
         </div>
 
-        {/* Clickable Badge / Certificate Miniature Thumbnail (uniform edge-to-edge frame) */}
-        {item.badgeImage && (
+        {/* Protected Badge / Certificate Miniature (redacted preview; full view requires owner authorization) */}
+        {item.badgeImage && gatedResource && (
           <button
             type="button"
-            onClick={() => onPreviewBadge(item)}
-            aria-label={`Inspect ${item.title} badge or certificate`}
-            className="group/thumb relative h-[80px] w-[114px] shrink-0 self-start overflow-hidden rounded-lg border border-white/[0.18] bg-brand-slate p-0 shadow-[0_6px_18px_-8px_rgba(5,8,11,0.9)] transition-all hover:border-brand-cyan hover:shadow-[0_0_22px_-6px_rgba(0,180,240,0.75)]"
+            onClick={() => onRequestAccess(gatedResource)}
+            onContextMenu={(e) => e.preventDefault()}
+            aria-label={`Request owner authorization to view full ${item.title} certificate`}
+            title="Authorization required to inspect full certificate"
+            className="group/thumb relative h-[80px] w-[114px] shrink-0 self-start overflow-hidden rounded-lg border border-white/[0.18] bg-brand-slate p-0 select-none shadow-[0_6px_18px_-8px_rgba(5,8,11,0.9)] transition-all hover:border-brand-cyan hover:shadow-[0_0_22px_-6px_rgba(0,180,240,0.75)]"
           >
             {item.badgeOrientation && item.badgeOrientation !== "landscape" ? (
               <>
@@ -128,15 +130,17 @@ function LearningProgressRow({
                   src={item.badgeImage}
                   alt=""
                   aria-hidden="true"
+                  draggable={false}
                   loading="lazy"
-                  className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-85 blur-md"
+                  className="pointer-events-none select-none absolute inset-0 h-full w-full scale-125 object-cover opacity-85 blur-md"
                 />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={item.badgeImage}
-                  alt={`${item.title} thumbnail`}
+                  alt={`${item.title} protected miniature preview`}
+                  draggable={false}
                   loading="lazy"
-                  className="relative z-10 h-full w-full object-contain p-1 drop-shadow-[0_2px_6px_rgba(5,8,11,0.55)] transition-transform duration-200 group-hover/thumb:scale-[1.05]"
+                  className="pointer-events-none select-none relative z-10 h-full w-full object-contain p-1 drop-shadow-[0_2px_6px_rgba(5,8,11,0.55)] transition-transform duration-200 group-hover/thumb:scale-[1.05]"
                 />
               </>
             ) : (
@@ -144,16 +148,17 @@ function LearningProgressRow({
               /* eslint-disable-next-line @next/next/no-img-element */
               <img
                 src={item.badgeImage}
-                alt={`${item.title} thumbnail`}
+                alt={`${item.title} protected miniature preview`}
+                draggable={false}
                 loading="lazy"
-                className="h-full w-full object-fill transition-transform duration-200 group-hover/thumb:scale-[1.04]"
+                className="pointer-events-none select-none h-full w-full object-fill transition-transform duration-200 group-hover/thumb:scale-[1.04]"
               />
             )}
             <span
               aria-hidden="true"
-              className="absolute right-1.5 bottom-1.5 z-20 flex h-5 w-5 items-center justify-center rounded-md border border-white/25 bg-brand-black/85 text-brand-cyan transition-colors group-hover/thumb:border-brand-cyan group-hover/thumb:bg-brand-cyan group-hover/thumb:text-brand-black"
+              className="pointer-events-none absolute right-1.5 bottom-1.5 z-20 flex h-5 w-5 items-center justify-center rounded-md border border-white/25 bg-brand-black/90 text-brand-cyan transition-colors group-hover/thumb:border-brand-cyan group-hover/thumb:bg-brand-cyan group-hover/thumb:text-brand-black"
             >
-              <Maximize2 className="h-2.5 w-2.5" />
+              <Lock className="h-2.5 w-2.5" />
             </span>
           </button>
         )}
@@ -162,13 +167,15 @@ function LearningProgressRow({
   );
 }
 
-export function AchievementsChest({ mode: _mode }: AchievementsChestProps) {
+export function AchievementsChest({
+  mode: _mode,
+  onRequestAccess,
+}: AchievementsChestProps) {
   void _mode;
   const [isOpen, setIsOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<
     "All" | AchievementCategory
   >("All");
-  const [previewItem, setPreviewItem] = useState<AchievementItem | null>(null);
 
   const completed = ACHIEVEMENTS.filter((a) => a.status === "completed");
   const inProgress = ACHIEVEMENTS.filter((a) => a.status === "in_progress");
@@ -216,7 +223,7 @@ export function AchievementsChest({ mode: _mode }: AchievementsChestProps) {
               </span>
             </div>
             <p className="mt-0.5 text-xs text-[#c8d7e3]">
-              Verified certifications, technical badges, and academic milestones—click any thumbnail to inspect in full.
+              Verified certifications, technical badges, and academic milestones—miniatures are redacted previews; full views require owner authorization.
             </p>
           </div>
         </div>
@@ -279,7 +286,7 @@ export function AchievementsChest({ mode: _mode }: AchievementsChestProps) {
             <LearningProgressRow
               item={spotlight}
               spotlight
-              onPreviewBadge={setPreviewItem}
+              onRequestAccess={onRequestAccess}
             />
           </li>
         )}
@@ -289,7 +296,7 @@ export function AchievementsChest({ mode: _mode }: AchievementsChestProps) {
             <LearningProgressRow
               item={item}
               spotlight={isOpen && item.id === spotlight?.id}
-              onPreviewBadge={setPreviewItem}
+              onRequestAccess={onRequestAccess}
             />
           </li>
         ))}
@@ -327,18 +334,13 @@ export function AchievementsChest({ mode: _mode }: AchievementsChestProps) {
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] pt-3 font-mono text-[10px] text-[#8ea4b8]">
         <span className="inline-flex items-center gap-1.5">
           <ShieldCheck className="h-3.5 w-3.5 text-brand-cyan" aria-hidden="true" />
-          <span>OPSEC-safe public learning record</span>
+          <span>Redacted previews · Full certificates locked</span>
         </span>
         <span className="inline-flex items-center gap-1">
           <Lock className="h-3 w-3 text-brand-cyan" aria-hidden="true" />
-          <span>Full certificate PDFs shared on approved CV request</span>
+          <span>Expiring 24h view links issued after owner approval</span>
         </span>
       </div>
-
-      <BadgePreviewDialog
-        item={previewItem}
-        onClose={() => setPreviewItem(null)}
-      />
     </div>
   );
 }

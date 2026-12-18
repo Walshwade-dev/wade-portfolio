@@ -1,12 +1,17 @@
 import { CAPABILITIES } from "@/data/profile";
+import { ResourceId } from "@/lib/accessResources";
 import { AchievementsChest } from "./AchievementsChest";
 import { Mode } from "./ModeToggle";
 
 interface CapabilitiesSectionProps {
   mode: Mode;
+  onRequestAccess: (resource: ResourceId) => void;
 }
 
-export function CapabilitiesSection({ mode }: CapabilitiesSectionProps) {
+export function CapabilitiesSection({
+  mode,
+  onRequestAccess,
+}: CapabilitiesSectionProps) {
   return (
     <section
       id="capabilities"
@@ -51,7 +56,7 @@ export function CapabilitiesSection({ mode }: CapabilitiesSectionProps) {
         ))}
       </div>
 
-      <AchievementsChest mode={mode} />
+      <AchievementsChest mode={mode} onRequestAccess={onRequestAccess} />
     </section>
   );
 }

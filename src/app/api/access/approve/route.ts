@@ -6,7 +6,9 @@ import {
   verifyOwnerKey,
 } from "@/lib/accessCrypto";
 import {
+  isAdminRateLimited,
   listStoredRequests,
+  recordAdminAuthFailure,
   updateStoredRequestStatus,
 } from "@/lib/requestStore";
 
@@ -64,8 +66,18 @@ async function sendRequesterApprovalEmail(params: {
 }
 
 export async function POST(req: NextRequest) {
+  const ip =
+    (req.headers.get("x-forwarded-for") ?? "").split(",")[0]?.trim() || "local";
+  if (isAdminRateLimited(ip)) {
+    return NextResponse.json(
+      { error: "Too many failed attempts. Try again later." },
+      { status: 429, headers: NO_STORE_HEADERS }
+    );
+  }
+
   const ownerKey = req.headers.get("x-owner-key");
   if (!verifyOwnerKey(ownerKey)) {
+    recordAdminAuthFailure(ip);
     return NextResponse.json(
       { error: "Unauthorized" },
       { status: 401, headers: NO_STORE_HEADERS }
@@ -124,7 +136,7 @@ export async function POST(req: NextRequest) {
     }
 
     let downloadUrl: string | undefined;
-    if (spec.kind === "cv") {
+    if (spec.kind === "cv" || spec.kind === "cert") {
       const downloadToken = mintDownloadToken({
         requestId: payload.requestId,
         resource: payload.resource,
@@ -145,8 +157,10 @@ export async function POST(req: NextRequest) {
     });
 
     const confirmationReply = downloadUrl
-      ? `Hi ${payload.name}, your request for ${spec.label} is approved. Download link (valid 24h): ${downloadUrl}`
-      : `Hi ${payload.name}, your request for ${spec.label} is approved. Let's schedule a live 15-minute technical walkthrough at your convenience.`;
+      ? `Hi ${payload.name}, your request for ${spec.label} is approved. Secure viewing link (valid 24h): ${downloadUrl}`
+      : spec.kind === "contact"
+        ? `Hi ${payload.name}, your direct contact request is approved. Happy to connect via email.`
+        : `Hi ${payload.name}, your request for ${spec.label} is approved. Let's schedule a live 15-minute technical walkthrough at your convenience.`;
 
     return NextResponse.json(
       {

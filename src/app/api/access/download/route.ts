@@ -7,13 +7,14 @@ const NO_STORE_HEADERS = {
   "Cache-Control": "private, no-store, max-age=0",
   "X-Robots-Tag": "noindex, nofollow, noarchive",
   "X-Content-Type-Options": "nosniff",
+  "Cross-Origin-Resource-Policy": "same-origin",
 };
 
 export async function GET(req: NextRequest) {
   const token = req.nextUrl.searchParams.get("token");
   if (!token) {
     return NextResponse.json(
-      { error: "Missing download token." },
+      { error: "Missing authorization token." },
       { status: 403, headers: NO_STORE_HEADERS }
     );
   }
@@ -21,15 +22,44 @@ export async function GET(req: NextRequest) {
   const payload = verifyDownloadToken(token);
   if (!payload) {
     return NextResponse.json(
-      { error: "Download link is invalid or expired." },
+      { error: "Authorization link is invalid or expired." },
       { status: 403, headers: NO_STORE_HEADERS }
     );
   }
 
   const spec = ACCESS_RESOURCES[payload.resource];
+
+  // Handle gated certificate / badge images
+  if (spec.kind === "cert" && spec.badgeFilename) {
+    try {
+      const localPath = path.join(
+        process.cwd(),
+        "private",
+        "badges",
+        spec.badgeFilename
+      );
+      const imgBuffer = await readFile(localPath);
+      const filename = spec.downloadName ?? "Credential.webp";
+      return new NextResponse(new Uint8Array(imgBuffer), {
+        status: 200,
+        headers: {
+          ...NO_STORE_HEADERS,
+          "Content-Type": "image/webp",
+          "Content-Disposition": `inline; filename="${filename}"`,
+          "Content-Security-Policy": "default-src 'none'; sandbox",
+        },
+      });
+    } catch {
+      return NextResponse.json(
+        { error: "Protected credential asset is currently unavailable." },
+        { status: 404, headers: NO_STORE_HEADERS }
+      );
+    }
+  }
+
   if (spec.kind !== "cv" || !spec.pdfFilename) {
     return NextResponse.json(
-      { error: "Requested resource is not a downloadable CV." },
+      { error: "Requested resource is not a downloadable asset." },
       { status: 403, headers: NO_STORE_HEADERS }
     );
   }

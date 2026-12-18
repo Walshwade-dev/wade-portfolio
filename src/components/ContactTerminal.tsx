@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { Check, Copy, FileText, Lock, Mail, ShieldCheck } from "lucide-react";
+import { FileText, Lock, Mail, ShieldCheck } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "./Icons";
 import { Mode } from "./ModeToggle";
 import { ResourceId } from "@/lib/accessResources";
@@ -11,28 +10,9 @@ interface ContactTerminalProps {
   onRequestAccess: (resource: ResourceId) => void;
 }
 
-export function getContactEmail(): string {
-  return ["chokwewalshwade", "gmail.com"].join("@");
-}
-
 export function ContactTerminal({
   onRequestAccess,
 }: ContactTerminalProps) {
-  const [revealedEmail, setRevealedEmail] = useState<string | null>(null);
-  const [copiedEmail, setCopiedEmail] = useState(false);
-
-  const handleCopyEmail = async () => {
-    const email = getContactEmail();
-    setRevealedEmail(email);
-    try {
-      await navigator.clipboard.writeText(email);
-      setCopiedEmail(true);
-      setTimeout(() => setCopiedEmail(false), 2400);
-    } catch {
-      // Clipboard unavailable; email remains visible
-    }
-  };
-
   return (
     <section
       id="contact"
@@ -63,7 +43,7 @@ export function ContactTerminal({
               Available for Full-Stack Software Engineering, FinTech backend systems, and ICT Infrastructure / Network Automation engagements.
             </p>
 
-            {/* Anti-scrape Email Reveal / Copy */}
+            {/* Gated Direct Email Request (no personal email embedded in public bundle) */}
             <div className="rounded-xl border border-white/[0.1] bg-brand-black/70 p-4 font-mono text-xs">
               <div className="flex items-center justify-between gap-2 text-[#c8d7e3]">
                 <span className="flex items-center gap-2">
@@ -72,37 +52,23 @@ export function ContactTerminal({
                 </span>
                 <span className="inline-flex items-center gap-1 text-[10px] text-[#8ea4b8]">
                   <Lock className="h-3 w-3" aria-hidden="true" />
-                  <span>On-demand reveal</span>
+                  <span>Approval required</span>
                 </span>
               </div>
+
+              <p className="mt-2 font-sans text-xs leading-relaxed text-[#8ea4b8]">
+                Personal email is omitted from public pages to prevent scraping and phishing. Request direct contact below.
+              </p>
 
               <div className="mt-3 flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"
-                  onClick={handleCopyEmail}
+                  onClick={() => onRequestAccess("contact-direct")}
                   className="brand-cta inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all"
                 >
-                  {copiedEmail ? (
-                    <>
-                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Reveal &amp; Copy</span>
-                    </>
-                  )}
+                  <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Request Direct Email</span>
                 </button>
-
-                {revealedEmail && (
-                  <a
-                    href={`mailto:${revealedEmail}`}
-                    className="rounded-lg border border-brand-cyan/35 bg-brand-slate px-3 py-1.5 text-xs text-brand-white hover:border-brand-cyan"
-                  >
-                    {revealedEmail}
-                  </a>
-                )}
               </div>
             </div>
           </div>
@@ -133,7 +99,7 @@ export function ContactTerminal({
             <p className="flex items-start gap-2 text-xs leading-relaxed text-[#8ea4b8]">
               <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-cyan" aria-hidden="true" />
               <span>
-                Personal particulars, full employment details, and references are omitted publicly and provided only in approved CVs.
+                Personal particulars, full employment details, certificate IDs, and references are omitted publicly and shared only upon approval.
               </span>
             </p>
           </div>
@@ -181,10 +147,6 @@ export function ContactTerminal({
           </div>
         </div>
       </div>
-
-      <p className="sr-only" aria-live="polite">
-        {copiedEmail ? "Contact email copied to clipboard." : ""}
-      </p>
     </section>
   );
 }

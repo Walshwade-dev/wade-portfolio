@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyOwnerKey } from "@/lib/accessCrypto";
 import { getAllPublishedNotes } from "@/lib/notes";
+import { isAdminRateLimited, recordAdminAuthFailure } from "@/lib/requestStore";
 import {
   ApplicationStatus,
   SkillStatus,
@@ -41,7 +42,17 @@ function withLiveStats(data: Awaited<ReturnType<typeof readTrackerData>>) {
 }
 
 export async function GET(req: NextRequest) {
+  const ip =
+    (req.headers.get("x-forwarded-for") ?? "").split(",")[0]?.trim() || "local";
+  if (isAdminRateLimited(ip)) {
+    return NextResponse.json(
+      { error: "Too many failed attempts. Try again later." },
+      { status: 429, headers: NO_STORE_HEADERS }
+    );
+  }
+
   if (!verifyOwnerKey(req.headers.get("x-owner-key"))) {
+    recordAdminAuthFailure(ip);
     return NextResponse.json(
       { error: "Unauthorized" },
       { status: 401, headers: NO_STORE_HEADERS }
@@ -56,7 +67,17 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const ip =
+    (req.headers.get("x-forwarded-for") ?? "").split(",")[0]?.trim() || "local";
+  if (isAdminRateLimited(ip)) {
+    return NextResponse.json(
+      { error: "Too many failed attempts. Try again later." },
+      { status: 429, headers: NO_STORE_HEADERS }
+    );
+  }
+
   if (!verifyOwnerKey(req.headers.get("x-owner-key"))) {
+    recordAdminAuthFailure(ip);
     return NextResponse.json(
       { error: "Unauthorized" },
       { status: 401, headers: NO_STORE_HEADERS }

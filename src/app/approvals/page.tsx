@@ -44,8 +44,10 @@ function ApprovalsConsoleInner() {
         if (!res.ok) {
           setUnlockedKey("");
           setError(
-            res.status === 401
-              ? "Invalid owner key. Check OWNER_ADMIN_KEY in .env.local."
+            res.status === 429
+              ? "Too many failed attempts. Please wait 15 minutes before retrying."
+              : res.status === 401
+              ? "Invalid owner key."
               : "Failed to load approval inbox."
           );
           return;
@@ -85,8 +87,10 @@ function ApprovalsConsoleInner() {
           setOwnerKey(saved);
           setUnlockedKey("");
           setError(
-            res.status === 401
-              ? "Invalid owner key. Check OWNER_ADMIN_KEY in .env.local."
+            res.status === 429
+              ? "Too many failed attempts. Please wait 15 minutes before retrying."
+              : res.status === 401
+              ? "Invalid owner key."
               : "Failed to load approval inbox."
           );
           return;
@@ -185,7 +189,7 @@ function ApprovalsConsoleInner() {
             Unlock Access Requests
           </h1>
           <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
-            Enter your <code className="text-zinc-200">OWNER_ADMIN_KEY</code> to review CV and private demo requests and issue expiring download links.
+            Enter your owner access key to review CV, certificate, contact, and private demo requests.
           </p>
 
           <form onSubmit={handleUnlock} className="mt-5 space-y-3">
