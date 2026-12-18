@@ -2,13 +2,11 @@
 
 import { useState } from "react";
 import {
-  Award,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   Clock,
   Lock,
-  PackageOpen,
   ShieldCheck,
 } from "lucide-react";
 import {
@@ -214,30 +212,23 @@ export function AchievementsChest({
     <div className="mt-6 rounded-2xl border border-white/[0.14] bg-brand-slate/80 p-6 shadow-xl shadow-brand-black/75 backdrop-blur-md sm:p-7 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_20px_48px_-20px_rgba(5,8,11,0.92)]">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.1] pb-4">
-        <div className="flex items-start gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-brand-cyan/40 bg-brand-cyan/15 text-brand-cyan">
-            {isOpen ? (
-              <PackageOpen className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Award className="h-4 w-4" aria-hidden="true" />
+        <div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-brand-white">
+              My Learning Progress
+            </h3>
+            <span className="rounded-none border border-white/[0.14] border-l-2 border-l-brand-cyan bg-transparent px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-brand-cyan tabular-nums">
+              {completed.length} Completed
+            </span>
+            {inProgress.length > 0 && (
+              <span className="rounded-none border border-white/[0.14] bg-transparent px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-[#c8d7e3] tabular-nums">
+                {inProgress.length} Active
+              </span>
             )}
           </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-brand-white">
-                My Learning Progress
-              </h3>
-              <span className="rounded-full border border-white/[0.14] bg-brand-black/70 px-2.5 py-0.5 font-mono text-[10px] text-[#c8d7e3] tabular-nums">
-                {completed.length} Completed
-                {inProgress.length > 0
-                  ? ` · ${inProgress.length} Active`
-                  : ""}
-              </span>
-            </div>
-            <p className="mt-0.5 text-xs text-[#c8d7e3]">
-              Verified certifications, technical badges, and academic milestones—miniatures are redacted previews; full views require owner authorization.
-            </p>
-          </div>
+          <p className="mt-1.5 text-xs text-[#c8d7e3]">
+            Verified certifications, technical badges, and academic milestones—miniatures are redacted previews; full views require owner authorization.
+          </p>
         </div>
 
         <button
