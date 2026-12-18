@@ -35,9 +35,9 @@ const CRAFT_NOTES = [
   },
   {
     index: "03",
-    title: "Physical Paper Optics",
+    title: "Luminous Paper Optics",
     detail:
-      "High-DPI Canvas 2D multi-pass drop shadows, sunlit cut-edge rims, cardstock fiber grain, and pointer-reactive lighting.",
+      "High-DPI Canvas 2D multi-pass drop shadows, glowing azure-cyan contour edges, cardstock fiber grain, and pointer-reactive lighting.",
   },
 ] as const;
 

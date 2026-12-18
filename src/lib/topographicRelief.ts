@@ -560,11 +560,15 @@ interface Palette {
   topStart: string;
   topEnd: string;
   valleyFloor: string;
+  valleyGlow: string;
   strataFrom: readonly [number, number, number];
   strataTo: readonly [number, number, number];
   strataAmbientShadow: string;
   strataContactShadow: string;
   strataRim: string;
+  strataGlow: string;
+  strataCoreHighlight: string;
+  cavityBloom: string;
   topOverhangShadow: string;
   topContactShadow: string;
   topRim: string;
@@ -577,40 +581,48 @@ interface Palette {
 
 const PALETTES: Record<ReliefFinish, Palette> = {
   obsidian: {
-    topStart: "#343742",
-    topEnd: "#23252d",
-    valleyFloor: "#0b0c10",
-    strataFrom: [17, 19, 25],
-    strataTo: [84, 90, 106],
-    strataAmbientShadow: "rgba(0, 0, 0, 0.70)",
-    strataContactShadow: "rgba(0, 0, 0, 0.90)",
-    strataRim: "rgba(244, 246, 250, 0.44)",
-    topOverhangShadow: "rgba(0, 0, 0, 0.80)",
-    topContactShadow: "rgba(0, 0, 0, 0.94)",
-    topRim: "rgba(255, 255, 255, 0.66)",
-    debossFloor: "#13151b",
-    debossShadow: "rgba(0, 0, 0, 0.94)",
-    debossRim: "rgba(244, 246, 250, 0.64)",
-    grainAlpha: 0.04,
-    vignetteEdge: "rgba(0, 0, 0, 0.28)",
+    topStart: "#182a3b",
+    topEnd: "#0d1925",
+    valleyFloor: "#051424",
+    valleyGlow: "rgba(0, 196, 255, 0.34)",
+    strataFrom: [10, 48, 84],
+    strataTo: [28, 178, 242],
+    strataAmbientShadow: "rgba(2, 8, 18, 0.64)",
+    strataContactShadow: "rgba(1, 5, 12, 0.82)",
+    strataRim: "rgba(136, 236, 255, 0.92)",
+    strataGlow: "rgba(0, 194, 255, 0.88)",
+    strataCoreHighlight: "rgba(232, 252, 255, 0.88)",
+    cavityBloom: "rgba(0, 192, 255, 0.58)",
+    topOverhangShadow: "rgba(2, 6, 14, 0.72)",
+    topContactShadow: "rgba(1, 4, 10, 0.86)",
+    topRim: "rgba(154, 238, 255, 0.90)",
+    debossFloor: "#091827",
+    debossShadow: "rgba(1, 5, 12, 0.92)",
+    debossRim: "rgba(130, 232, 255, 0.82)",
+    grainAlpha: 0.034,
+    vignetteEdge: "rgba(2, 6, 12, 0.24)",
   },
   paper: {
-    topStart: "#edf0f5",
-    topEnd: "#dfe4ec",
-    valleyFloor: "#b4becb",
-    strataFrom: [186, 195, 208],
-    strataTo: [238, 241, 246],
-    strataAmbientShadow: "rgba(30, 42, 62, 0.26)",
-    strataContactShadow: "rgba(22, 32, 48, 0.36)",
-    strataRim: "rgba(255, 255, 255, 0.74)",
-    topOverhangShadow: "rgba(26, 36, 54, 0.34)",
-    topContactShadow: "rgba(18, 26, 42, 0.44)",
-    topRim: "rgba(255, 255, 255, 0.94)",
-    debossFloor: "#cfd6e1",
-    debossShadow: "rgba(26, 36, 54, 0.42)",
-    debossRim: "rgba(255, 255, 255, 0.92)",
-    grainAlpha: 0.032,
-    vignetteEdge: "rgba(95, 108, 128, 0.14)",
+    topStart: "#f4f9fd",
+    topEnd: "#e3eff8",
+    valleyFloor: "#4f9ad1",
+    valleyGlow: "rgba(0, 180, 240, 0.30)",
+    strataFrom: [112, 186, 236],
+    strataTo: [228, 246, 255],
+    strataAmbientShadow: "rgba(14, 58, 98, 0.24)",
+    strataContactShadow: "rgba(10, 44, 78, 0.34)",
+    strataRim: "rgba(0, 180, 240, 0.78)",
+    strataGlow: "rgba(0, 180, 240, 0.56)",
+    strataCoreHighlight: "rgba(255, 255, 255, 0.92)",
+    cavityBloom: "rgba(0, 180, 240, 0.34)",
+    topOverhangShadow: "rgba(16, 52, 86, 0.30)",
+    topContactShadow: "rgba(10, 38, 68, 0.40)",
+    topRim: "rgba(255, 255, 255, 0.96)",
+    debossFloor: "#cde3f4",
+    debossShadow: "rgba(14, 52, 88, 0.38)",
+    debossRim: "rgba(255, 255, 255, 0.95)",
+    grainAlpha: 0.028,
+    vignetteEdge: "rgba(38, 92, 138, 0.14)",
   },
 };
 
@@ -731,8 +743,21 @@ export function renderRelief({
   ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
   ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
 
-  // 1. Valley floor inside WADE bounding box
+  // 1. Valley floor inside WADE bounding box with subtle backlit azure glow
   ctx.fillStyle = pal.valleyFloor;
+  ctx.fillRect(WADE_OX - 6, WADE_OY - 6, WADE_W + 12, WADE_H + 12);
+
+  const valleyCenterGlow = ctx.createRadialGradient(
+    WADE_OX + WADE_W * 0.5,
+    WADE_OY + WADE_H * 0.5,
+    24,
+    WADE_OX + WADE_W * 0.5,
+    WADE_OY + WADE_H * 0.5,
+    WADE_W * 0.58
+  );
+  valleyCenterGlow.addColorStop(0, pal.valleyGlow);
+  valleyCenterGlow.addColorStop(1, "transparent");
+  ctx.fillStyle = valleyCenterGlow;
   ctx.fillRect(WADE_OX - 6, WADE_OY - 6, WADE_W + 12, WADE_H + 12);
 
   // 2. Stacked topographic strata clipped cleanly inside WADE cavities
@@ -740,7 +765,8 @@ export function renderRelief({
   ctx.clip(geom.wadeCavity, "evenodd");
 
   for (let i = 0; i < geom.strata.length; i++) {
-    const depthFactor = 1 - i / (STRATA_COUNT - 1);
+    const t = i / (STRATA_COUNT - 1);
+    const depthFactor = 1 - t;
     const px = -parallaxX * depthFactor * 2.2;
     const py = -parallaxY * depthFactor * 2.2;
 
@@ -755,21 +781,34 @@ export function renderRelief({
     ctx.fillStyle = strataFill(pal, i);
     ctx.fill(geom.strata[i]);
 
-    // Crisp near-field contact shadow along paper edge
+    // Crisp near-field contact shadow along contour step
     ctx.shadowColor = pal.strataContactShadow;
     ctx.shadowBlur = 1.2 * scale;
     ctx.shadowOffsetX = lightX * 1.1 * scale;
     ctx.shadowOffsetY = lightY * 1.1 * scale;
     ctx.fill(geom.strata[i]);
 
-    // Sunlit paper-thickness rim along upper-left facing contour edge
-    ctx.shadowColor = "transparent";
-    ctx.shadowBlur = 0;
+    // Luminous bluish contour glow radiating off each ridge
+    ctx.save();
+    if (finish === "obsidian") {
+      ctx.globalCompositeOperation = "screen";
+    }
+    ctx.shadowColor = pal.strataGlow;
+    ctx.shadowBlur = (6.5 + t * 8.5) * scale;
     ctx.shadowOffsetX = 0;
     ctx.shadowOffsetY = 0;
     ctx.strokeStyle = pal.strataRim;
-    ctx.lineWidth = 0.85;
+    ctx.lineWidth = 1.05 + t * 0.65;
     ctx.stroke(geom.strata[i]);
+
+    // Crisp bright filament core on mid-to-upper ridges for an uplifting luminous depth
+    if (i >= 4) {
+      ctx.shadowBlur = (3.2 + t * 3.5) * scale;
+      ctx.strokeStyle = pal.strataCoreHighlight;
+      ctx.lineWidth = 0.75;
+      ctx.stroke(geom.strata[i]);
+    }
+    ctx.restore();
 
     ctx.restore();
   }
@@ -801,7 +840,24 @@ export function renderRelief({
   ctx.clip(geom.wadeCavity, "evenodd");
   ctx.translate(-lightX * 0.75, -lightY * 0.75);
   ctx.strokeStyle = pal.topRim;
-  ctx.lineWidth = 1.4;
+  ctx.lineWidth = 1.45;
+  ctx.stroke(geom.wadeCavity);
+  ctx.restore();
+
+  // 4b. Soft bluish uplight aura spilling gently off the carved WADE contours onto the top sheet bevel
+  ctx.save();
+  if (finish === "obsidian") {
+    ctx.globalCompositeOperation = "screen";
+  }
+  ctx.shadowColor = pal.cavityBloom;
+  ctx.shadowBlur = 18 * scale;
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = 0;
+  ctx.strokeStyle =
+    finish === "obsidian"
+      ? "rgba(0, 196, 255, 0.52)"
+      : "rgba(0, 180, 240, 0.34)";
+  ctx.lineWidth = 1.45;
   ctx.stroke(geom.wadeCavity);
   ctx.restore();
 
@@ -846,15 +902,15 @@ export function renderRelief({
     ctx.drawImage(buf.composite, 0, WALSH_BAND_Y, LOGICAL_W, WALSH_BAND_H);
   }
 
-  // 6. Mode-aware whisper specular sheen & matte cardstock fiber grain
+  // 6. Mode-aware uplifting azure-cyan specular sheen & matte cardstock fiber grain
   const accent =
     mode === "fullstack"
       ? finish === "obsidian"
-        ? "rgba(52, 211, 153, 0.065)"
-        : "rgba(16, 185, 129, 0.045)"
+        ? "rgba(0, 180, 240, 0.11)"
+        : "rgba(0, 180, 240, 0.08)"
       : finish === "obsidian"
-        ? "rgba(56, 189, 248, 0.065)"
-        : "rgba(14, 165, 233, 0.045)";
+        ? "rgba(56, 189, 248, 0.12)"
+        : "rgba(14, 165, 233, 0.085)";
 
   const lightCenterX = LOGICAL_W * (0.34 + (0.72 - lightX) * 0.45);
   const lightCenterY = LOGICAL_H * (0.28 + (0.72 - lightY) * 0.45);
