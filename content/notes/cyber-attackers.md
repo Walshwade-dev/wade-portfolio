@@ -22,3 +22,16 @@ Group of attackers that break into computer systems or networks to gain access. 
   Break-ins done with prior permission and results reported back to owner.
 - Gray hat attackers set out to find vulnerabilities in a system but will only report their findings to the owners system if doing so coincides with their agenda. They might even publish the details of the vulnerabilities to the internet so other attackers can exploit it.
 - Black hat attackers, take advantage of any vulnerability for illegal personal, financial or political gain.
+
+### Internal Attacks
+Employees, contract staff or trusted partners can accidentally or intentionally
+- Mishandle confidential data
+- Facilitate outside attacks by connecting infected USB media into orgs computer system.
+- Invite malware onto the organizations network by clicking malicious emails or websites.
+- threaten operations of internal severs or network infrastructure devices.
+
+### External Attacks
+Amateurs or skilled attackers outside the organization can;
+- exploit vulnerabilities in the network
+- gain unauthorized access to computing devices.
+- use social engineering to gain unauthorized access to organizational data.
