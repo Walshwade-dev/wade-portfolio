@@ -1,6 +1,21 @@
 {
-  "updatedAt": "2026-12-18T10:58:31.636339+00:00",
+  "updatedAt": "2026-12-18T11:22:44.079932+00:00",
   "notes": [
+    {
+      "slug": "cisco-networking-academy-introduction-to-cybersecurity",
+      "title": "Cisco Networking Academy \u2014 Introduction to Cybersecurity",
+      "date": "2026-12-18",
+      "category": "Cybersecurity",
+      "tags": [
+        "cybersecurity",
+        "cisco",
+        "mccumber-cube",
+        "cia-triad",
+        "identity-hygiene"
+      ],
+      "summary": "2. Do not use your full name, parts of your address, or your phone number.",
+      "url": "https://wade-portfolio-cyan.vercel.app/notes/cisco-networking-academy-introduction-to-cybersecurity"
+    },
     {
       "slug": "procedural-topographic-paper-relief-canvas-2d",
       "title": "Procedural Topographic Paper Relief in High-DPI Canvas 2D",
@@ -14,6 +29,20 @@
       ],
       "summary": "How domain-warped fBm, Marching Squares contour slicing, and offscreen source-atop inverse masks recreate layered architectural paper-cut typography at 60fps without WebGL.",
       "url": "https://wade-portfolio-cyan.vercel.app/notes/procedural-topographic-paper-relief-canvas-2d"
+    },
+    {
+      "slug": "procedural-topographic-paper-relief-in-high-dpi-canvas-2d",
+      "title": "Procedural Topographic Paper Relief in High-DPI Canvas 2D",
+      "date": "2026-12-18",
+      "category": "Frontend & Craft",
+      "tags": [
+        "canvas",
+        "typescript",
+        "geometry",
+        "ui-engineering"
+      ],
+      "summary": "How domain-warped fBm, Marching Squares contour slicing, and offscreen source-atop inverse masks recreate layered architectural paper-cut typography at 60fps without WebGL.",
+      "url": "https://wade-portfolio-cyan.vercel.app/notes/procedural-topographic-paper-relief-in-high-dpi-canvas-2d"
     },
     {
       "slug": "deterministic-guardrails-before-llm-tool-calls",
