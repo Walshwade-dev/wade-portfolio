@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { getNoteBySlug } from "@/lib/notes";
+import { getAllPublishedNotes, getNoteBySlug } from "@/lib/notes";
 
 export const size = {
   width: 1200,
@@ -7,6 +7,10 @@ export const size = {
 };
 
 export const contentType = "image/png";
+
+export function generateStaticParams() {
+  return getAllPublishedNotes().map((note) => ({ slug: note.slug }));
+}
 
 export default async function OpenGraphImage({
   params,
@@ -33,10 +37,11 @@ export default async function OpenGraphImage({
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "64px 72px",
-          background:
-            "radial-gradient(circle at 85% 15%, rgba(52, 211, 153, 0.14), transparent 45%), #09090b",
+          backgroundColor: "#09090b",
+          backgroundImage:
+            "radial-gradient(circle at 85% 15%, rgba(52, 211, 153, 0.16), transparent 48%)",
           color: "#f4f4f5",
-          fontFamily: "system-ui, -apple-system, sans-serif",
+          fontFamily: "sans-serif",
         }}
       >
         <div
@@ -147,15 +152,17 @@ export default async function OpenGraphImage({
               <div
                 key={tag}
                 style={{
+                  display: "flex",
+                  alignItems: "center",
                   padding: "6px 14px",
                   borderRadius: "8px",
                   border: "1px solid rgba(255,255,255,0.12)",
-                  background: "#16161b",
+                  backgroundColor: "#16161b",
                   fontSize: "18px",
                   color: "#d4d4d8",
                 }}
               >
-                #{tag}
+                {`#${tag}`}
               </div>
             ))}
           </div>
