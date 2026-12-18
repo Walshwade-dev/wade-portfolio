@@ -15,50 +15,67 @@
     "skills": ["Critical Infrastructure", "OT/ICS Security", "CIP Fundamentals"]
   },
   {
+    "id": "cisco-networking-basics",
+    "title": "Networking Basics",
+    "issuer": "Cisco Networking Academy",
+    "date": "2026-07-07",
+    "category": "Cloud & Infra",
+    "status": "completed",
+    "badgeType": "Credly Verified Badge",
+    "summary": "Core network communication models, IPv4/IPv6 addressing, router/switch fundamentals, wireless configuration, and LAN troubleshooting.",
+    "verificationUrl": "https://www.credly.com/badges/0fb734ae-57b7-4a91-8c41-00f96de691e0",
+    "badgeImage": "/badges/cisco-networking-basics.webp",
+    "skills": ["IPv4 / IPv6", "Routing & Switching", "Network Protocols", "LAN Diagnostics"]
+  },
+  {
     "id": "cisco-hw-basics",
     "title": "Computer Hardware Basics",
     "issuer": "Cisco Networking Academy",
-    "date": "2026-03",
+    "date": "2026-03-21",
     "category": "Cloud & Infra",
     "status": "completed",
     "badgeType": "Certificate",
     "summary": "PC architecture diagnostics, preventive hardware maintenance, and electrical/ESD safety standards.",
+    "badgeImage": "/badges/cisco-hw-basics.webp",
     "skills": ["Hardware Diagnostics", "Preventive Maintenance", "Safety Standards"]
   },
   {
     "id": "icta-registered",
     "title": "Registered ICT Graduate",
     "issuer": "ICT Authority (ICTA)",
-    "date": "2025-12",
-    "validUntil": "2028-12",
+    "date": "2025-12-15",
+    "validUntil": "2028-12-15",
     "category": "Accreditation",
     "status": "completed",
     "badgeType": "Statutory Accreditation",
     "summary": "National statutory ICT professional registration covering enterprise systems engineering and public sector standards.",
+    "badgeImage": "/badges/icta-registered.webp",
     "skills": ["ICT Standards", "Enterprise Systems", "Public Sector Compliance"]
   },
   {
     "id": "isc2-cc-domain3",
     "title": "CC Domain 3: Access Control Concepts",
     "issuer": "ISC2",
-    "date": "2025-11",
-    "validUntil": "2028-11",
+    "date": "2025-11-16",
+    "validUntil": "2028-11-16",
     "category": "Cybersecurity",
     "status": "completed",
     "badgeType": "Certificate",
     "summary": "Physical and logical access controls, least-privilege enforcement, identity proofing, and RBAC architectures.",
+    "badgeImage": "/badges/isc2-cc-domain3.webp",
     "skills": ["Access Control", "Zero-Trust", "Identity & RBAC"]
   },
   {
     "id": "isc2-cc-domain2",
     "title": "CC Domain 2: Incident Response, Business Continuity & DR",
     "issuer": "ISC2",
-    "date": "2025-11",
-    "validUntil": "2028-11",
+    "date": "2025-11-15",
+    "validUntil": "2028-11-15",
     "category": "Cybersecurity",
     "status": "completed",
     "badgeType": "Certificate",
     "summary": "Incident triage playbooks, disaster recovery continuity planning, and mission-critical uptime resilience.",
+    "badgeImage": "/badges/isc2-cc-domain2.webp",
     "skills": ["Incident Response", "BCP / DR", "Resilience"]
   },
   {
@@ -82,6 +99,7 @@
     "status": "completed",
     "badgeType": "Certificate",
     "summary": "Structured workbook modeling, audit formulas, and automated operational reporting workflows.",
+    "badgeImage": "/badges/365-excel-data.webp",
     "skills": ["Data Modeling", "Reporting Automation", "Analytics"]
   },
   {

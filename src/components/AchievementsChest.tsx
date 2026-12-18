@@ -118,14 +118,14 @@ function LearningProgressRow({
             type="button"
             onClick={() => onPreviewBadge(item)}
             aria-label={`Inspect ${item.title} badge or certificate`}
-            className="group/thumb relative h-20 w-28 shrink-0 self-start overflow-hidden rounded-lg border border-white/[0.16] bg-brand-slate p-1 transition-all hover:border-brand-cyan hover:shadow-[0_0_20px_-6px_rgba(0,180,240,0.65)] sm:h-[74px] sm:w-[104px]"
+            className="group/thumb relative h-20 w-28 shrink-0 self-start overflow-hidden rounded-lg border border-white/[0.16] bg-brand-black/85 p-1 transition-all hover:border-brand-cyan hover:shadow-[0_0_20px_-6px_rgba(0,180,240,0.65)] sm:h-[76px] sm:w-[108px]"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={item.badgeImage}
               alt={`${item.title} thumbnail`}
               loading="lazy"
-              className="h-full w-full rounded-[5px] object-cover transition-transform duration-200 group-hover/thumb:scale-[1.04]"
+              className="h-full w-full rounded-[5px] object-contain transition-transform duration-200 group-hover/thumb:scale-[1.04]"
             />
             <span
               aria-hidden="true"
