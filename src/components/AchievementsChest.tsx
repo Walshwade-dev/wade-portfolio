@@ -42,26 +42,85 @@ function LearningProgressRow({
   onRequestAccess: (resource: ResourceId) => void;
 }) {
   const gatedResource = item.resourceId;
-  const hasPreview = Boolean(item.badgeImage && gatedResource);
 
   return (
     <article
-      className={`flex flex-col items-center gap-5 rounded-2xl border p-5 transition-colors sm:p-6 md:flex-row md:items-center md:gap-7 ${
+      className={`rounded-2xl border p-6 shadow-xl shadow-brand-black/60 transition-all md:p-7 ${
         spotlight
-          ? "border-brand-cyan/45 bg-brand-black/80 hover:border-brand-cyan/75"
-          : "border-white/[0.1] bg-brand-black/65 hover:border-brand-cyan/45"
+          ? "border-brand-cyan/45 bg-brand-black/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_14px_32px_-16px_rgba(0,180,240,0.35)] hover:border-brand-cyan/75"
+          : "border-white/[0.12] bg-brand-black/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_14px_28px_-16px_rgba(5,8,11,0.9)] hover:border-brand-cyan/45"
       }`}
     >
-      {/* Left: Elevated protected badge / certificate miniature preview */}
-      {hasPreview && item.badgeImage && gatedResource && (
-        <div className="shrink-0">
+      <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between md:gap-8">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em]">
+              <span
+                className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 ${
+                  spotlight
+                    ? "border-brand-cyan/45 bg-brand-cyan/15 text-brand-cyan"
+                    : "border-white/[0.12] bg-brand-slate text-[#c8d7e3]"
+                }`}
+              >
+                <CheckCircle2 className="h-2.5 w-2.5" aria-hidden="true" />
+                <span>{spotlight ? "Latest Completed" : item.badgeType}</span>
+              </span>
+
+              <span className="text-[#8ea4b8]">{item.category}</span>
+            </div>
+
+            <span className="font-mono text-[10px] text-[#c8d7e3] tabular-nums">
+              {item.date}
+              {item.validUntil ? ` · exp ${item.validUntil}` : ""}
+            </span>
+          </div>
+
+          <h4 className="mt-2 text-sm font-semibold tracking-tight text-brand-white">
+            {item.title}
+          </h4>
+          <p className="mt-0.5 font-mono text-[11px] text-brand-cyan">
+            {item.issuer}
+            {spotlight ? ` · ${item.badgeType}` : ""}
+          </p>
+
+          <p className="mt-2 text-xs leading-relaxed text-[#c8d7e3] [text-wrap:pretty]">
+            {item.summary}
+          </p>
+
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap gap-1.5">
+              {item.skills.map((skill) => (
+                <span
+                  key={skill}
+                  className="rounded border border-brand-cyan/25 bg-brand-slate/80 px-2 py-0.5 font-mono text-[10px] text-brand-white"
+                >
+                  {skill}
+                </span>
+              ))}
+            </div>
+
+            {gatedResource && (
+              <button
+                type="button"
+                onClick={() => onRequestAccess(gatedResource)}
+                className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-brand-cyan transition-colors hover:text-brand-white"
+              >
+                <Lock className="h-3 w-3" aria-hidden="true" />
+                <span>Request Full View</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Protected Badge / Certificate Miniature (redacted preview; full view requires owner authorization) */}
+        {item.badgeImage && gatedResource && (
           <button
             type="button"
             onClick={() => onRequestAccess(gatedResource)}
             onContextMenu={(e) => e.preventDefault()}
             aria-label={`Request owner authorization to view full ${item.title} certificate`}
             title="Authorization required to inspect full certificate"
-            className="group/thumb relative block h-[112px] w-[156px] overflow-hidden rounded-xl border border-white/[0.16] bg-brand-slate p-0 shadow-xl shadow-brand-black/80 select-none transition-all hover:border-brand-cyan hover:shadow-[0_0_24px_-6px_rgba(0,180,240,0.75)]"
+            className="group/thumb relative h-[80px] w-[114px] shrink-0 self-start overflow-hidden rounded-lg border border-white/[0.18] bg-brand-slate p-0 select-none shadow-xl shadow-brand-black/80 transition-all hover:border-brand-cyan hover:shadow-[0_0_22px_-6px_rgba(0,180,240,0.75)]"
           >
             {item.badgeOrientation && item.badgeOrientation !== "landscape" ? (
               <>
@@ -81,11 +140,11 @@ function LearningProgressRow({
                   alt={`${item.title} protected miniature preview`}
                   draggable={false}
                   loading="lazy"
-                  className="pointer-events-none select-none relative z-10 h-full w-full object-contain p-1.5 drop-shadow-[0_2px_6px_rgba(5,8,11,0.55)] transition-transform duration-200 group-hover/thumb:scale-[1.05]"
+                  className="pointer-events-none select-none relative z-10 h-full w-full object-contain p-1 drop-shadow-[0_2px_6px_rgba(5,8,11,0.55)] transition-transform duration-200 group-hover/thumb:scale-[1.05]"
                 />
               </>
             ) : (
-              /* Landscape certificates fit edge-to-edge uniformly inside the framed cover */
+              /* Landscape certificates fit edge-to-edge uniformly inside the 114x80 container */
               /* eslint-disable-next-line @next/next/no-img-element */
               <img
                 src={item.badgeImage}
@@ -97,89 +156,12 @@ function LearningProgressRow({
             )}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute right-2 bottom-2 z-20 flex h-6 w-6 items-center justify-center rounded-md border border-white/25 bg-brand-black/90 text-brand-cyan transition-colors group-hover/thumb:border-brand-cyan group-hover/thumb:bg-brand-cyan group-hover/thumb:text-brand-black"
+              className="pointer-events-none absolute right-1.5 bottom-1.5 z-20 flex h-5 w-5 items-center justify-center rounded-md border border-white/25 bg-brand-black/90 text-brand-cyan transition-colors group-hover/thumb:border-brand-cyan group-hover/thumb:bg-brand-cyan group-hover/thumb:text-brand-black"
             >
-              <Lock className="h-3 w-3" />
+              <Lock className="h-2.5 w-2.5" />
             </span>
           </button>
-        </div>
-      )}
-
-      {/* Right: Clean stacked editorial typography & metadata */}
-      <div
-        className={`flex min-w-0 flex-1 flex-col ${
-          hasPreview
-            ? "items-center text-center md:items-start md:text-left"
-            : "items-start text-left"
-        }`}
-      >
-        <h4 className="text-base font-semibold leading-snug tracking-tight text-brand-white sm:text-lg">
-          {item.title}
-        </h4>
-
-        <p className="mt-0.5 text-sm font-medium text-brand-cyan">
-          {item.issuer}
-        </p>
-
-        <div
-          className={`mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] font-medium text-[#8ea4b8] ${
-            hasPreview ? "justify-center md:justify-start" : "justify-start"
-          }`}
-        >
-          <span
-            className={`inline-flex items-center gap-1 ${
-              spotlight ? "text-brand-cyan" : "text-[#c8d7e3]"
-            }`}
-          >
-            <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-            <span>{spotlight ? "Latest Completed" : item.badgeType}</span>
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>{item.category}</span>
-          <span aria-hidden="true">·</span>
-          <span className="tabular-nums">
-            {item.date}
-            {item.validUntil ? ` · exp ${item.validUntil}` : ""}
-          </span>
-        </div>
-
-        <p className="mt-2.5 text-xs leading-relaxed text-[#c8d7e3] [text-wrap:pretty]">
-          {item.summary}
-        </p>
-
-        <div
-          className={`mt-3.5 flex w-full flex-wrap items-center gap-2 ${
-            hasPreview
-              ? "justify-center md:justify-between"
-              : "justify-between"
-          }`}
-        >
-          <div
-            className={`flex flex-wrap gap-1.5 ${
-              hasPreview ? "justify-center md:justify-start" : "justify-start"
-            }`}
-          >
-            {item.skills.map((skill) => (
-              <span
-                key={skill}
-                className="rounded border border-brand-cyan/25 bg-brand-slate/80 px-2 py-0.5 font-mono text-[10px] text-brand-white"
-              >
-                {skill}
-              </span>
-            ))}
-          </div>
-
-          {gatedResource && (
-            <button
-              type="button"
-              onClick={() => onRequestAccess(gatedResource)}
-              className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-brand-cyan transition-colors hover:text-brand-white"
-            >
-              <Lock className="h-3 w-3" aria-hidden="true" />
-              <span>Request Full View</span>
-            </button>
-          )}
-        </div>
+        )}
       </div>
     </article>
   );
@@ -217,7 +199,7 @@ export function AchievementsChest({
     : filteredCompleted.slice(0, 2);
 
   return (
-    <div className="mt-6 rounded-2xl border border-white/[0.12] bg-brand-slate/75 p-5 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+    <div className="mt-6 rounded-2xl border border-white/[0.14] bg-brand-slate/80 p-6 shadow-xl shadow-brand-black/75 backdrop-blur-md sm:p-7 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_20px_48px_-20px_rgba(5,8,11,0.92)]">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.1] pb-4">
         <div className="flex items-start gap-3">

@@ -477,6 +477,7 @@ interface CachedGeometry {
   topSheet: Path2D;
   walshStroke: Path2D;
   strata: Path2D[];
+  walshStrata: Path2D[];
 }
 
 let cachedGeometry: CachedGeometry | null = null;
@@ -517,12 +518,46 @@ function getGeometry(): CachedGeometry {
     strata.push(loopsToPath(loops));
   }
 
+  // Dedicated finer topographic strata across the W A L S H subtitle band (local band coords)
+  const wCols = 176;
+  const wRows = 26;
+  const wOx = 72;
+  const wOy = 4;
+  const wFieldW = 776;
+  const wFieldH = WALSH_BAND_H - 8;
+  const wCellW = wFieldW / (wCols - 1);
+  const wCellH = wFieldH / (wRows - 1);
+  const wField = new Float32Array(wCols * wRows);
+
+  for (let y = 0; y < wRows; y++) {
+    for (let x = 0; x < wCols; x++) {
+      if (x === 0 || y === 0 || x === wCols - 1 || y === wRows - 1) {
+        wField[y * wCols + x] = -1;
+      } else {
+        const u = x / (wCols - 1);
+        const v = y / (wRows - 1);
+        // Slightly tighter contour cadence so multiple glowing ribbons cross each WALSH stroke
+        wField[y * wCols + x] = sampleTopography(u * 1.45 + 0.18, v * 0.85 + 0.52);
+      }
+    }
+  }
+
+  const WALSH_STRATA_COUNT = 10;
+  const walshStrata: Path2D[] = [];
+  for (let i = 0; i < WALSH_STRATA_COUNT; i++) {
+    const iso = 0.18 + (i / (WALSH_STRATA_COUNT - 1)) * 0.66;
+    const segs = extractIsoSegments(wField, wCols, wRows, iso, wCellW, wCellH, wOx, wOy);
+    const loops = stitchLoops(segs);
+    walshStrata.push(loopsToPath(loops));
+  }
+
   const wadeCavity = buildWadeCavityPath();
   cachedGeometry = {
     wadeCavity,
     topSheet: buildTopSheetPath(wadeCavity),
     walshStroke: buildWalshStrokePath(),
     strata,
+    walshStrata,
   };
   return cachedGeometry;
 }
@@ -673,12 +708,12 @@ function getDebossScratch(
     };
   }
 
-  // Paint glyph mask
+  // Paint glyph mask (slightly fuller architectural channel so glowing bluish contours shine cleanly inside WALSH)
   const mctx = scratch.mask.getContext("2d")!;
   mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   mctx.clearRect(0, 0, w, h);
   mctx.strokeStyle = "#ffffff";
-  mctx.lineWidth = 8.4;
+  mctx.lineWidth = 10.6;
   mctx.lineCap = "round";
   mctx.lineJoin = "round";
   mctx.stroke(walshStroke);
@@ -861,7 +896,7 @@ export function renderRelief({
   ctx.stroke(geom.wadeCavity);
   ctx.restore();
 
-  // 5. Shallow-debossed W A L S H subtitle (interior-only shadow & rim)
+  // 5. Recessed W A L S H subtitle with glowing bluish topographic contours & interior relief shadows
   if (typeof document !== "undefined") {
     const compScale = Math.min(2.2, Math.max(1.25, scale));
     const buf = getDebossScratch(
@@ -873,33 +908,113 @@ export function renderRelief({
     );
     const cctx = buf.composite.getContext("2d")!;
 
-    cctx.setTransform(1, 0, 0, 1, 0, 0);
+    cctx.setTransform(compScale, 0, 0, compScale, 0, 0);
     cctx.globalCompositeOperation = "source-over";
-    cctx.clearRect(0, 0, buf.w, buf.h);
+    cctx.clearRect(0, 0, LOGICAL_W, WALSH_BAND_H);
 
-    // Recessed floor inside glyph silhouettes
+    // 5a. Valley floor & backlit azure glow inside the WALSH band
+    cctx.fillStyle = pal.valleyFloor;
+    cctx.fillRect(0, 0, LOGICAL_W, WALSH_BAND_H);
+
+    const walshGlow = cctx.createRadialGradient(
+      LOGICAL_W * 0.5,
+      WALSH_BAND_H * 0.5,
+      16,
+      LOGICAL_W * 0.5,
+      WALSH_BAND_H * 0.5,
+      LOGICAL_W * 0.48
+    );
+    walshGlow.addColorStop(0, pal.valleyGlow);
+    walshGlow.addColorStop(1, "transparent");
+    cctx.fillStyle = walshGlow;
+    cctx.fillRect(0, 0, LOGICAL_W, WALSH_BAND_H);
+
+    // 5b. Layered bluish topographic contours flowing continuously across W A L S H
+    const wCount = geom.walshStrata.length;
+    for (let i = 0; i < wCount; i++) {
+      const t = i / Math.max(1, wCount - 1);
+      const depthFactor = 1 - t;
+      const px = -parallaxX * depthFactor * 1.4;
+      const py = -parallaxY * depthFactor * 1.4;
+      const palIndex = Math.round(t * (STRATA_COUNT - 1));
+
+      cctx.save();
+      cctx.translate(px, py);
+
+      cctx.shadowColor = pal.strataAmbientShadow;
+      cctx.shadowBlur = 2.6 * compScale;
+      cctx.shadowOffsetX = lightX * 1.5 * compScale;
+      cctx.shadowOffsetY = lightY * 1.5 * compScale;
+      cctx.fillStyle = strataFill(pal, palIndex);
+      cctx.fill(geom.walshStrata[i]);
+
+      // Luminous bluish contour edge glow
+      cctx.save();
+      if (finish === "obsidian") {
+        cctx.globalCompositeOperation = "screen";
+      }
+      cctx.shadowColor = pal.strataGlow;
+      cctx.shadowBlur = (4.0 + t * 5.0) * compScale;
+      cctx.shadowOffsetX = 0;
+      cctx.shadowOffsetY = 0;
+      cctx.strokeStyle = pal.strataRim;
+      cctx.lineWidth = 0.9 + t * 0.45;
+      cctx.stroke(geom.walshStrata[i]);
+
+      if (i >= 3) {
+        cctx.shadowBlur = (2.0 + t * 2.2) * compScale;
+        cctx.strokeStyle = pal.strataCoreHighlight;
+        cctx.lineWidth = 0.6;
+        cctx.stroke(geom.walshStrata[i]);
+      }
+      cctx.restore();
+
+      cctx.restore();
+    }
+
+    // 5c. Clip the bluish topographic relief strictly inside the W A L S H letter cavities
+    cctx.setTransform(1, 0, 0, 1, 0, 0);
+    cctx.globalCompositeOperation = "destination-in";
     cctx.drawImage(buf.mask, 0, 0);
-    cctx.globalCompositeOperation = "source-in";
-    cctx.fillStyle = pal.debossFloor;
-    cctx.fillRect(0, 0, buf.w, buf.h);
 
-    // Top-left wall shadow cast strictly inside the glyphs
+    // 5d. Top-left carved overhang shadow cast strictly inside the glyphs
     cctx.globalCompositeOperation = "source-atop";
     cctx.shadowColor = pal.debossShadow;
-    cctx.shadowBlur = 3.2 * compScale;
-    cctx.shadowOffsetX = lightX * 2.2 * compScale;
-    cctx.shadowOffsetY = lightY * 2.2 * compScale;
+    cctx.shadowBlur = 2.8 * compScale;
+    cctx.shadowOffsetX = lightX * 2.0 * compScale;
+    cctx.shadowOffsetY = lightY * 2.0 * compScale;
     cctx.drawImage(buf.invShadow, 0, 0);
 
-    // Bottom-right sunlit rim catchlight inside lower-right lip
+    // 5e. Bottom-right sunlit cyan-blue rim catchlight inside lower-right lip
     cctx.shadowColor = pal.debossRim;
-    cctx.shadowBlur = 0.8 * compScale;
-    cctx.shadowOffsetX = -lightX * 1.15 * compScale;
-    cctx.shadowOffsetY = -lightY * 1.15 * compScale;
+    cctx.shadowBlur = 1.0 * compScale;
+    cctx.shadowOffsetX = -lightX * 1.1 * compScale;
+    cctx.shadowOffsetY = -lightY * 1.1 * compScale;
     cctx.drawImage(buf.invRim, 0, 0);
 
     cctx.shadowColor = "transparent";
     ctx.drawImage(buf.composite, 0, WALSH_BAND_Y, LOGICAL_W, WALSH_BAND_H);
+
+    // 5f. Soft bluish uplight aura spilling gently off the carved W A L S H contours
+    ctx.save();
+    ctx.translate(0, WALSH_BAND_Y);
+    if (finish === "obsidian") {
+      ctx.globalCompositeOperation = "screen";
+    }
+    ctx.shadowColor = pal.cavityBloom;
+    ctx.shadowBlur = 12 * scale;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 0;
+    ctx.strokeStyle =
+      finish === "obsidian"
+        ? "rgba(0, 196, 255, 0.36)"
+        : "rgba(0, 180, 240, 0.24)";
+    ctx.lineWidth = 10.8;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.globalAlpha = 0.42;
+    ctx.stroke(geom.walshStroke);
+    ctx.restore();
   }
 
   // 6. Mode-aware uplifting azure-cyan specular sheen & matte cardstock fiber grain

@@ -25,7 +25,7 @@ const CRAFT_NOTES = [
     index: "01",
     title: "Stencil Geometry",
     detail:
-      "Filleted modular WADE cavities, parallel W–A diagonal bridge, raised inner D island, and shallow-debossed W A L S H.",
+      "Filleted modular WADE cavities, parallel W–A diagonal bridge, raised inner D island, and contour-lit recessed W A L S H.",
   },
   {
     index: "02",
