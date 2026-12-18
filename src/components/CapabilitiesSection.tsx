@@ -1,7 +1,12 @@
-import { ShieldCheck } from "lucide-react";
-import { CAPABILITIES, CREDENTIAL_PILLS } from "@/data/profile";
+import { CAPABILITIES } from "@/data/profile";
+import { AchievementsChest } from "./AchievementsChest";
+import { Mode } from "./ModeToggle";
 
-export function CapabilitiesSection() {
+interface CapabilitiesSectionProps {
+  mode: Mode;
+}
+
+export function CapabilitiesSection({ mode }: CapabilitiesSectionProps) {
   return (
     <section
       id="capabilities"
@@ -10,16 +15,16 @@ export function CapabilitiesSection() {
     >
       <div className="mb-8 space-y-2">
         <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-brand-cyan">
-          03 · Capabilities
+          03 · Capabilities &amp; Progress
         </p>
         <h2
           id="capabilities-heading"
           className="text-2xl font-semibold tracking-tight text-brand-white"
         >
-          Core Engineering Stack &amp; Disciplines
+          Core Engineering Stack &amp; My Learning Progress
         </h2>
         <p className="max-w-[60ch] text-sm leading-relaxed text-[#c8d7e3] [text-wrap:pretty]">
-          High-level technical breadth across application engineering, financial integrations, and resilient infrastructure. Detailed work history and certifications are shared via approved CV requests.
+          Technical breadth across backend engineering, financial integrations, resilient infrastructure, and verified learning milestones.
         </p>
       </div>
 
@@ -46,24 +51,7 @@ export function CapabilitiesSection() {
         ))}
       </div>
 
-      <div className="mt-6 rounded-2xl border border-white/[0.12] bg-brand-slate/70 p-4 backdrop-blur-md">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-wider text-brand-cyan">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Credentials</span>
-          </span>
-          <div className="flex flex-wrap gap-2">
-            {CREDENTIAL_PILLS.map((pill) => (
-              <span
-                key={pill}
-                className="glass-sheen rounded-full border border-white/[0.16] px-3 py-1 font-mono text-[11px] text-brand-white"
-              >
-                {pill}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
+      <AchievementsChest mode={mode} />
     </section>
   );
 }

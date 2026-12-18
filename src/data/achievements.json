@@ -1,0 +1,107 @@
+[
+  {
+    "id": "opswat-icip",
+    "title": "Introduction to Critical Infrastructure Protection (ICIP)",
+    "issuer": "OPSWAT Academy",
+    "date": "2026-12-17",
+    "validUntil": "2027-12-17",
+    "category": "Cybersecurity",
+    "status": "completed",
+    "badgeType": "W3C OpenBadge v3",
+    "highlight": true,
+    "summary": "Verified critical infrastructure security fundamentals, OT/ICS asset protection principles, and ICIP assessment.",
+    "verificationUrl": "https://learn.opswatacademy.com/certificate/Lp0lgV84TA",
+    "skills": ["Critical Infrastructure", "OT/ICS Security", "CIP Fundamentals"]
+  },
+  {
+    "id": "cisco-hw-basics",
+    "title": "Computer Hardware Basics",
+    "issuer": "Cisco Networking Academy",
+    "date": "2026-03",
+    "category": "Cloud & Infra",
+    "status": "completed",
+    "badgeType": "Certificate",
+    "summary": "PC architecture diagnostics, preventive hardware maintenance, and electrical/ESD safety standards.",
+    "skills": ["Hardware Diagnostics", "Preventive Maintenance", "Safety Standards"]
+  },
+  {
+    "id": "icta-registered",
+    "title": "Registered ICT Graduate",
+    "issuer": "ICT Authority (ICTA)",
+    "date": "2025-12",
+    "validUntil": "2028-12",
+    "category": "Accreditation",
+    "status": "completed",
+    "badgeType": "Statutory Accreditation",
+    "summary": "National statutory ICT professional registration covering enterprise systems engineering and public sector standards.",
+    "skills": ["ICT Standards", "Enterprise Systems", "Public Sector Compliance"]
+  },
+  {
+    "id": "isc2-cc-domain3",
+    "title": "CC Domain 3: Access Control Concepts",
+    "issuer": "ISC2",
+    "date": "2025-11",
+    "validUntil": "2028-11",
+    "category": "Cybersecurity",
+    "status": "completed",
+    "badgeType": "Certificate",
+    "summary": "Physical and logical access controls, least-privilege enforcement, identity proofing, and RBAC architectures.",
+    "skills": ["Access Control", "Zero-Trust", "Identity & RBAC"]
+  },
+  {
+    "id": "isc2-cc-domain2",
+    "title": "CC Domain 2: Incident Response, Business Continuity & DR",
+    "issuer": "ISC2",
+    "date": "2025-11",
+    "validUntil": "2028-11",
+    "category": "Cybersecurity",
+    "status": "completed",
+    "badgeType": "Certificate",
+    "summary": "Incident triage playbooks, disaster recovery continuity planning, and mission-critical uptime resilience.",
+    "skills": ["Incident Response", "BCP / DR", "Resilience"]
+  },
+  {
+    "id": "google-gads-cloud",
+    "title": "Google Cloud Computing (6-Month GADS Program)",
+    "issuer": "Google Africa Developer Scholarship",
+    "date": "2024-12",
+    "category": "Cloud & Infra",
+    "status": "completed",
+    "badgeType": "Program Certificate",
+    "summary": "Six-month intensive track covering cloud infrastructure, IAM, containers, and scalable deployment patterns.",
+    "skills": ["Google Cloud", "Cloud Architecture", "Containers & Ops"]
+  },
+  {
+    "id": "365-excel-data",
+    "title": "Introduction to Excel & Data Analysis",
+    "issuer": "365 DataScience",
+    "date": "2024",
+    "category": "Software & Data",
+    "status": "completed",
+    "badgeType": "Certificate",
+    "summary": "Structured workbook modeling, audit formulas, and automated operational reporting workflows.",
+    "skills": ["Data Modeling", "Reporting Automation", "Analytics"]
+  },
+  {
+    "id": "ku-bsc-math-cs",
+    "title": "BSc. Mathematics & Computer Science",
+    "issuer": "Kenyatta University",
+    "date": "2022-07",
+    "category": "Accreditation",
+    "status": "completed",
+    "badgeType": "University Degree",
+    "summary": "Four-year undergraduate foundation in algorithms, software engineering, applied statistics, and relational databases.",
+    "skills": ["Algorithms", "Software Engineering", "Databases", "Applied Math"]
+  },
+  {
+    "id": "cisco-intro-cybersecurity",
+    "title": "Introduction to Cybersecurity",
+    "issuer": "Cisco Networking Academy",
+    "date": "2026-12",
+    "category": "Cybersecurity",
+    "status": "in_progress",
+    "badgeType": "Active Course",
+    "summary": "Currently studying McCumber Cube 3D assurance, CIA triad across data states, identity hygiene, and threat defense.",
+    "skills": ["McCumber Cube", "CIA Triad", "Identity Hygiene", "Threat Defense"]
+  }
+]

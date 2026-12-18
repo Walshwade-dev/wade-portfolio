@@ -187,7 +187,7 @@ export function HomeClient({ notes }: HomeClientProps) {
           />
 
           {/* 03 · Capabilities & General Credentials */}
-          <CapabilitiesSection />
+          <CapabilitiesSection mode={mode} />
 
           {/* 04 · Learning Log / Engineering Notes */}
           <LearningLogSection notes={notes} />
