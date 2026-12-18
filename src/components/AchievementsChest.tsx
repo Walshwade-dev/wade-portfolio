@@ -112,24 +112,46 @@ function LearningProgressRow({
           </div>
         </div>
 
-        {/* Clickable Badge / Certificate Miniature Thumbnail */}
+        {/* Clickable Badge / Certificate Miniature Thumbnail (uniform edge-to-edge frame) */}
         {item.badgeImage && (
           <button
             type="button"
             onClick={() => onPreviewBadge(item)}
             aria-label={`Inspect ${item.title} badge or certificate`}
-            className="group/thumb relative h-20 w-28 shrink-0 self-start overflow-hidden rounded-lg border border-white/[0.16] bg-brand-black/85 p-1 transition-all hover:border-brand-cyan hover:shadow-[0_0_20px_-6px_rgba(0,180,240,0.65)] sm:h-[76px] sm:w-[108px]"
+            className="group/thumb relative h-[80px] w-[114px] shrink-0 self-start overflow-hidden rounded-lg border border-white/[0.18] bg-brand-slate p-0 shadow-[0_6px_18px_-8px_rgba(5,8,11,0.9)] transition-all hover:border-brand-cyan hover:shadow-[0_0_22px_-6px_rgba(0,180,240,0.75)]"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={item.badgeImage}
-              alt={`${item.title} thumbnail`}
-              loading="lazy"
-              className="h-full w-full rounded-[5px] object-contain transition-transform duration-200 group-hover/thumb:scale-[1.04]"
-            />
+            {item.badgeOrientation && item.badgeOrientation !== "landscape" ? (
+              <>
+                {/* Ambient blurred backdrop so square/portrait items fill edge-to-edge cleanly */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={item.badgeImage}
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                  className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-85 blur-md"
+                />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={item.badgeImage}
+                  alt={`${item.title} thumbnail`}
+                  loading="lazy"
+                  className="relative z-10 h-full w-full object-contain p-1 drop-shadow-[0_2px_6px_rgba(5,8,11,0.55)] transition-transform duration-200 group-hover/thumb:scale-[1.05]"
+                />
+              </>
+            ) : (
+              /* Landscape certificates fit edge-to-edge uniformly inside the 114x80 container */
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={item.badgeImage}
+                alt={`${item.title} thumbnail`}
+                loading="lazy"
+                className="h-full w-full object-fill transition-transform duration-200 group-hover/thumb:scale-[1.04]"
+              />
+            )}
             <span
               aria-hidden="true"
-              className="absolute right-1.5 bottom-1.5 flex h-5 w-5 items-center justify-center rounded-md border border-white/25 bg-brand-black/80 text-brand-cyan transition-colors group-hover/thumb:border-brand-cyan group-hover/thumb:bg-brand-cyan group-hover/thumb:text-brand-black"
+              className="absolute right-1.5 bottom-1.5 z-20 flex h-5 w-5 items-center justify-center rounded-md border border-white/25 bg-brand-black/85 text-brand-cyan transition-colors group-hover/thumb:border-brand-cyan group-hover/thumb:bg-brand-cyan group-hover/thumb:text-brand-black"
             >
               <Maximize2 className="h-2.5 w-2.5" />
             </span>

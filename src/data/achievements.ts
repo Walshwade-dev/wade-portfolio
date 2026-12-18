@@ -21,6 +21,7 @@ export interface AchievementItem {
   summary: string;
   verificationUrl?: string;
   badgeImage?: string;
+  badgeOrientation?: "landscape" | "square" | "portrait";
   skills: string[];
 }
 

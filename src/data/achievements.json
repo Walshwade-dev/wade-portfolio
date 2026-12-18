@@ -25,6 +25,7 @@
     "summary": "Core network communication models, IPv4/IPv6 addressing, router/switch fundamentals, wireless configuration, and LAN troubleshooting.",
     "verificationUrl": "https://www.credly.com/badges/0fb734ae-57b7-4a91-8c41-00f96de691e0",
     "badgeImage": "/badges/cisco-networking-basics.webp",
+    "badgeOrientation": "square",
     "skills": ["IPv4 / IPv6", "Routing & Switching", "Network Protocols", "LAN Diagnostics"]
   },
   {
@@ -50,6 +51,7 @@
     "badgeType": "Statutory Accreditation",
     "summary": "National statutory ICT professional registration covering enterprise systems engineering and public sector standards.",
     "badgeImage": "/badges/icta-registered.webp",
+    "badgeOrientation": "portrait",
     "skills": ["ICT Standards", "Enterprise Systems", "Public Sector Compliance"]
   },
   {

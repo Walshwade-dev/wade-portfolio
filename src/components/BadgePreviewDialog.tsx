@@ -92,13 +92,31 @@ export function BadgePreviewDialog({ item, onClose }: BadgePreviewDialogProps) {
 
           <div className="space-y-4 p-5">
             {item.badgeImage && (
-              <div className="overflow-hidden rounded-xl border border-white/[0.12] bg-brand-black p-2">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={item.badgeImage}
-                  alt={`${item.title} — ${item.issuer}`}
-                  className="mx-auto max-h-[62vh] w-full rounded-lg object-contain"
-                />
+              <div className="relative flex min-h-[260px] items-center justify-center overflow-hidden rounded-xl border border-white/[0.14] bg-brand-black">
+                {item.badgeOrientation && item.badgeOrientation !== "landscape" ? (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={item.badgeImage}
+                      alt=""
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-2xl"
+                    />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={item.badgeImage}
+                      alt={`${item.title} — ${item.issuer}`}
+                      className="relative z-10 mx-auto max-h-[64vh] w-auto object-contain p-4 drop-shadow-[0_12px_30px_rgba(5,8,11,0.75)]"
+                    />
+                  </>
+                ) : (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={item.badgeImage}
+                    alt={`${item.title} — ${item.issuer}`}
+                    className="block max-h-[66vh] w-full object-contain"
+                  />
+                )}
               </div>
             )}
 
