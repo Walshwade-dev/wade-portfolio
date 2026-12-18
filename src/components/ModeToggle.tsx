@@ -44,8 +44,8 @@ export function ModeToggle({ currentMode, onModeChange }: ModeToggleProps) {
         aria-pressed={currentMode === "fullstack"}
         className={`inline-flex min-h-9 items-center justify-center rounded-xl px-3.5 py-1.5 text-xs font-medium tracking-tight transition-all duration-200 whitespace-nowrap ${
           currentMode === "fullstack"
-            ? "glass-tab-active-fs text-white"
-            : "border border-transparent text-slate-300 hover:bg-sky-200/[0.08] hover:text-white"
+            ? "glass-tab-active-fs text-brand-white"
+            : "border border-transparent text-[#c8d7e3] hover:bg-brand-cyan/10 hover:text-brand-white"
         }`}
       >
         <span>Full-Stack &amp; FinTech</span>
@@ -57,8 +57,8 @@ export function ModeToggle({ currentMode, onModeChange }: ModeToggleProps) {
         aria-pressed={currentMode === "network"}
         className={`inline-flex min-h-9 items-center justify-center rounded-xl px-3.5 py-1.5 text-xs font-medium tracking-tight transition-all duration-200 whitespace-nowrap ${
           currentMode === "network"
-            ? "glass-tab-active-net text-white"
-            : "border border-transparent text-slate-300 hover:bg-sky-200/[0.08] hover:text-white"
+            ? "glass-tab-active-net text-brand-white"
+            : "border border-transparent text-[#c8d7e3] hover:bg-brand-cyan/10 hover:text-brand-white"
         }`}
       >
         <span>Network &amp; ICT Ops</span>

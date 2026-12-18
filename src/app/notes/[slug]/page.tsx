@@ -51,7 +51,7 @@ export default async function NoteDetailPage({ params }: PageProps) {
   const related = allNotes.filter((n) => n.slug !== note.slug).slice(0, 2);
 
   return (
-    <div className="relative min-h-screen bg-[#0b1120] text-slate-50">
+    <div className="relative min-h-screen bg-brand-black text-brand-white">
       <ReadingProgress />
 
       <div

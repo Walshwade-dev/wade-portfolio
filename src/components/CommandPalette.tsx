@@ -264,7 +264,7 @@ export function CommandPalette({
         onClose();
       }}
       onKeyDown={handleKeyDown}
-      className="top-layer-dialog m-auto mt-[12vh] w-[min(92vw,38rem)] rounded-2xl border border-sky-200/[0.18] bg-[#0d1528]/92 p-0 text-slate-50 shadow-2xl backdrop-blur-2xl"
+      className="top-layer-dialog m-auto mt-[12vh] w-[min(92vw,38rem)] rounded-2xl border border-brand-cyan/30 bg-brand-slate/95 p-0 text-brand-white shadow-2xl backdrop-blur-2xl"
     >
       <div className="flex items-center gap-3 border-b border-white/[0.08] px-4 py-3.5">
         <Search className="h-4 w-4 shrink-0 text-zinc-400" aria-hidden="true" />

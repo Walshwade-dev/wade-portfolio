@@ -175,7 +175,7 @@ export function RequestAccessDialog({
         resetFormState();
         onClose();
       }}
-      className="top-layer-dialog m-auto w-[min(92vw,32rem)] rounded-2xl border border-sky-200/[0.18] bg-[#0d1528]/92 p-0 text-slate-50 shadow-2xl backdrop-blur-2xl"
+      className="top-layer-dialog m-auto w-[min(92vw,32rem)] rounded-2xl border border-brand-cyan/30 bg-brand-slate/95 p-0 text-brand-white shadow-2xl backdrop-blur-2xl"
     >
       <div className="flex items-start justify-between gap-4 border-b border-white/[0.08] px-5 py-4">
         <div className="space-y-1">

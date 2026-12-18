@@ -37,10 +37,10 @@ export default async function OpenGraphImage({
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "64px 72px",
-          backgroundColor: "#09090b",
+          backgroundColor: "#05080b",
           backgroundImage:
-            "radial-gradient(circle at 85% 15%, rgba(52, 211, 153, 0.16), transparent 48%)",
-          color: "#f4f4f5",
+            "radial-gradient(circle at 85% 15%, rgba(0, 180, 240, 0.24), transparent 52%)",
+          color: "#ffffff",
           fontFamily: "sans-serif",
         }}
       >
@@ -58,7 +58,7 @@ export default async function OpenGraphImage({
               alignItems: "center",
               gap: "12px",
               fontSize: "22px",
-              color: "#34d399",
+              color: "#00b4f0",
               letterSpacing: "0.08em",
               textTransform: "uppercase",
             }}
@@ -70,10 +70,10 @@ export default async function OpenGraphImage({
               display: "flex",
               padding: "8px 18px",
               borderRadius: "999px",
-              border: "1px solid rgba(255,255,255,0.14)",
-              background: "#111114",
+              border: "1px solid rgba(0,180,240,0.3)",
+              backgroundColor: "#0e1a24",
               fontSize: "20px",
-              color: "#a1a1aa",
+              color: "#c8d7e3",
             }}
           >
             Engineering Note
@@ -156,10 +156,10 @@ export default async function OpenGraphImage({
                   alignItems: "center",
                   padding: "6px 14px",
                   borderRadius: "8px",
-                  border: "1px solid rgba(255,255,255,0.12)",
-                  backgroundColor: "#16161b",
+                  border: "1px solid rgba(0,180,240,0.28)",
+                  backgroundColor: "#0e1a24",
                   fontSize: "18px",
-                  color: "#d4d4d8",
+                  color: "#ffffff",
                 }}
               >
                 {`#${tag}`}

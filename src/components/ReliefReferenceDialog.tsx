@@ -96,11 +96,7 @@ export function ReliefReferenceDialog({
         requestClose();
       }}
       onClose={onClose}
-      className={`top-layer-dialog m-auto w-[min(92vw,34rem)] overflow-hidden rounded-2xl border border-sky-200/[0.18] bg-[#0d1528]/90 p-0 text-slate-50 backdrop-blur-2xl ${
-        isFS
-          ? "shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_0_52px_-20px_rgba(45,212,191,0.45),0_28px_70px_-16px_rgba(2,6,23,0.92)]"
-          : "shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_0_52px_-20px_rgba(56,189,248,0.45),0_28px_70px_-16px_rgba(2,6,23,0.92)]"
-      }`}
+      className="top-layer-dialog m-auto w-[min(92vw,34rem)] overflow-hidden rounded-2xl border border-brand-cyan/30 bg-brand-slate/95 p-0 text-brand-white backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_0_52px_-20px_rgba(0,180,240,0.5),0_28px_70px_-16px_rgba(5,8,11,0.92)]"
     >
       <div className="relative flex items-center justify-between gap-4 border-b border-white/[0.09] bg-gradient-to-br from-white/[0.06] via-white/[0.02] to-transparent px-5 py-4">
         <h2
@@ -143,11 +139,7 @@ export function ReliefReferenceDialog({
           href={REFERENCE_IMAGE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className={`glass-sheen group flex items-center justify-between gap-3 rounded-xl border border-white/[0.1] p-3.5 transition-all duration-200 ${
-            isFS
-              ? "hover:border-emerald-300/35 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_0_24px_-10px_rgba(52,211,153,0.45)]"
-              : "hover:border-sky-300/35 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_0_24px_-10px_rgba(56,189,248,0.45)]"
-          }`}
+          className="glass-sheen group flex items-center justify-between gap-3 rounded-xl border border-white/[0.14] p-3.5 transition-all duration-200 hover:border-brand-cyan/60 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_0_24px_-10px_rgba(0,180,240,0.55)]"
         >
           <div className="space-y-0.5">
             <p className="text-xs font-semibold text-zinc-100 group-hover:text-white">
@@ -167,7 +159,7 @@ export function ReliefReferenceDialog({
           {CRAFT_NOTES.map((item) => (
             <div key={item.index} className="space-y-0.5 py-2.5">
               <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-300">
-                <span className={isFS ? "text-emerald-300" : "text-sky-300"}>
+                <span className="text-brand-cyan">
                   {item.index}
                 </span>{" "}
                 · {item.title}
@@ -209,7 +201,7 @@ export function ReliefReferenceDialog({
               aria-pressed={isPaper}
               className={`inline-flex min-h-7 items-center justify-center rounded-lg px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.1em] transition-all duration-200 ${
                 isPaper
-                  ? "border border-white/75 bg-gradient-to-br from-white/95 via-zinc-100/90 to-zinc-200/85 text-zinc-950 shadow-[inset_0_1px_0_rgba(255,255,255,1),0_0_18px_-6px_rgba(255,255,255,0.55)]"
+                  ? "border border-white bg-brand-white text-brand-black shadow-[0_0_18px_-6px_rgba(255,255,255,0.55)]"
                   : "border border-transparent text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-100"
               }`}
             >
@@ -220,7 +212,7 @@ export function ReliefReferenceDialog({
           <button
             type="button"
             onClick={requestClose}
-            className="inline-flex min-h-9 items-center justify-center rounded-xl bg-zinc-100 px-4 py-1.5 text-xs font-semibold text-zinc-950 transition-colors hover:bg-white"
+            className="brand-cta inline-flex min-h-9 items-center justify-center rounded-xl px-4 py-1.5 text-xs font-semibold transition-all"
           >
             Close
           </button>

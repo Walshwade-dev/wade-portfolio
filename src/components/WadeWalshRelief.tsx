@@ -174,7 +174,6 @@ export function WadeWalshRelief({
   };
 
   const isPaper = finish === "paper";
-  const isFS = mode === "fullstack";
 
   return (
     <div className={`w-full ${className}`}>
@@ -187,10 +186,8 @@ export function WadeWalshRelief({
         aria-label="Inspect architectural reference and craft behind WADE / WALSH relief"
         className={`relative block aspect-[920/388] w-full cursor-pointer overflow-hidden rounded-2xl border text-left transition-all duration-200 ${
           isPaper
-            ? "border-white/60 bg-[#e6eaf0] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_18px_36px_-18px_rgba(2,6,23,0.85)] hover:border-white/90"
-            : isFS
-              ? "border-sky-200/[0.18] bg-[#111c33] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_18px_36px_-18px_rgba(2,6,23,0.92)] hover:border-teal-300/45 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_0_28px_-10px_rgba(45,212,191,0.5),0_18px_36px_-18px_rgba(2,6,23,0.92)]"
-              : "border-sky-200/[0.18] bg-[#111c33] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_18px_36px_-18px_rgba(2,6,23,0.92)] hover:border-sky-300/45 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_0_28px_-10px_rgba(56,189,248,0.5),0_18px_36px_-18px_rgba(2,6,23,0.92)]"
+            ? "border-white/70 bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_18px_36px_-18px_rgba(5,8,11,0.85)] hover:border-white"
+            : "border-white/[0.16] bg-brand-slate shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_18px_36px_-18px_rgba(5,8,11,0.92)] hover:border-brand-cyan/55 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_0_28px_-10px_rgba(0,180,240,0.55),0_18px_36px_-18px_rgba(5,8,11,0.92)]"
         }`}
       >
         <canvas

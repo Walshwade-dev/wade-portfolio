@@ -44,11 +44,11 @@ export function SidebarRail({
         Skip to main content
       </a>
 
-      {/* Compact Mobile Sticky Bar (< lg) — WK logo removed */}
-      <div className="sticky top-0 z-40 -mx-5 mb-6 flex items-center justify-between border-b border-sky-200/[0.12] bg-[#0b1120]/80 px-5 py-3 backdrop-blur-xl sm:-mx-8 sm:px-8 lg:hidden">
+      {/* Compact Mobile Sticky Bar (< lg) */}
+      <div className="sticky top-0 z-40 -mx-5 mb-6 flex items-center justify-between border-b border-white/[0.1] bg-brand-black/85 px-5 py-3 backdrop-blur-xl sm:-mx-8 sm:px-8 lg:hidden">
         <a
           href="#about"
-          className="text-sm font-semibold tracking-tight text-slate-50 transition-colors hover:text-teal-300"
+          className="text-sm font-semibold tracking-tight text-brand-white transition-colors hover:text-brand-cyan"
         >
           Walshwade K.
         </a>
@@ -58,9 +58,9 @@ export function SidebarRail({
             type="button"
             onClick={onOpenCommandPalette}
             aria-label="Open quick command menu"
-            className="glass-sheen inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-sky-200/[0.16] px-2.5 py-1.5 text-xs text-slate-200"
+            className="glass-sheen inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-white/[0.14] px-2.5 py-1.5 text-xs text-brand-white"
           >
-            <Search className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />
+            <Search className="h-3.5 w-3.5 text-brand-cyan" aria-hidden="true" />
             <span className="font-mono text-[11px]">Jump</span>
           </button>
 
@@ -68,7 +68,7 @@ export function SidebarRail({
             type="button"
             onClick={() => onRequestAccess(primaryCvResource)}
             aria-label="Request CV access"
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-gradient-to-r from-teal-300 via-cyan-300 to-sky-300 px-3 py-1.5 text-xs font-semibold text-slate-950 shadow-[0_0_20px_-6px_rgba(45,212,191,0.7)] whitespace-nowrap"
+            className="brand-cta inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all whitespace-nowrap"
           >
             <Lock className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Request CV</span>
@@ -80,28 +80,18 @@ export function SidebarRail({
       <header className="lg:sticky lg:top-0 lg:flex lg:max-h-screen lg:w-[42%] lg:shrink-0 lg:flex-col lg:justify-between lg:py-10 xl:py-14">
         <div className="space-y-4 xl:space-y-5">
           {/* Glassmorphic Availability Strip */}
-          <div
-            className={`glass-pill inline-flex items-center gap-2 rounded-xl px-3.5 py-1.5 font-mono text-[11px] tracking-[0.06em] text-slate-100 transition-shadow duration-200 ${
-              isFS
-                ? "shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_0_26px_-10px_rgba(45,212,191,0.55)]"
-                : "shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_0_26px_-10px_rgba(56,189,248,0.55)]"
-            }`}
-          >
-            <span
-              className={`font-semibold uppercase tracking-[0.12em] ${
-                isFS ? "text-teal-300" : "text-sky-300"
-              }`}
-            >
+          <div className="glass-pill inline-flex items-center gap-2 rounded-xl px-3.5 py-1.5 font-mono text-[11px] tracking-[0.06em] text-brand-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_0_26px_-10px_rgba(0,180,240,0.6)] transition-shadow duration-200">
+            <span className="font-semibold uppercase tracking-[0.12em] text-brand-cyan">
               Available
             </span>
-            <span className="text-sky-200/30" aria-hidden="true">
+            <span className="text-white/25" aria-hidden="true">
               /
             </span>
-            <span className="text-slate-100">Remote &amp; Hybrid</span>
-            <span className="text-sky-200/30" aria-hidden="true">
+            <span className="text-brand-white">Remote &amp; Hybrid</span>
+            <span className="text-white/25" aria-hidden="true">
               /
             </span>
-            <span className="text-slate-300">UTC+3</span>
+            <span className="text-[#c8d7e3]">UTC+3</span>
           </div>
 
           {/* Identity & Thesis */}
@@ -112,13 +102,13 @@ export function SidebarRail({
               className="max-w-[360px] xl:max-w-[390px]"
             />
 
-            <h2 className="bg-gradient-to-r from-slate-50 via-cyan-100 to-teal-200 bg-clip-text text-base font-semibold tracking-tight text-transparent sm:text-lg">
+            <h2 className="text-base font-semibold tracking-tight text-brand-white sm:text-lg">
               {isFS
                 ? "Software & Systems Engineer"
                 : "Systems & Network Ops Engineer"}
             </h2>
 
-            <p className="max-w-[36ch] text-sm leading-relaxed text-slate-300 [text-wrap:pretty]">
+            <p className="max-w-[36ch] text-sm leading-relaxed text-[#c8d7e3] [text-wrap:pretty]">
               {isFS
                 ? "Designing resilient backend APIs, full-stack web and mobile products, FinTech payment integrations, and security-first automation."
                 : "Building reliable operational infrastructure, agentless compliance workflows, and automated network containment systems."}
@@ -142,16 +132,16 @@ export function SidebarRail({
                       aria-current={isActive ? "location" : undefined}
                       className={`nav-link group inline-flex items-center gap-3.5 py-1 font-mono text-xs uppercase tracking-[0.14em] transition-colors ${
                         isActive
-                          ? "font-semibold text-slate-50"
-                          : "text-slate-400 hover:text-cyan-200"
+                          ? "font-semibold text-brand-white"
+                          : "text-[#8ea4b8] hover:text-brand-white"
                       }`}
                     >
                       <span className="nav-indicator" aria-hidden="true" />
                       <span
                         className={`tabular-nums text-[11px] ${
                           isActive
-                            ? "text-teal-300"
-                            : "text-slate-400 group-hover:text-teal-300"
+                            ? "text-brand-cyan"
+                            : "text-[#8ea4b8] group-hover:text-brand-cyan"
                         }`}
                       >
                         {item.index}
@@ -168,38 +158,30 @@ export function SidebarRail({
           {latestNote && (
             <Link
               href={`/notes/${latestNote.slug}`}
-              className={`glass-pill group block max-w-[38ch] rounded-2xl p-3.5 transition-all duration-200 ${
-                isFS
-                  ? "hover:border-teal-300/45 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_0_28px_-10px_rgba(45,212,191,0.55),0_12px_28px_-12px_rgba(2,6,23,0.85)]"
-                  : "hover:border-sky-300/45 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_0_28px_-10px_rgba(56,189,248,0.55),0_12px_28px_-12px_rgba(2,6,23,0.85)]"
-              }`}
+              className="glass-pill group block max-w-[38ch] rounded-2xl p-3.5 transition-all duration-200 hover:border-brand-cyan/60 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.34),0_0_28px_-10px_rgba(0,180,240,0.6),0_12px_28px_-12px_rgba(5,8,11,0.9)]"
             >
               <div className="relative z-10 flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.12em]">
-                <span
-                  className={`inline-flex items-center gap-1.5 font-semibold ${
-                    isFS ? "text-teal-300" : "text-sky-300"
-                  }`}
-                >
+                <span className="inline-flex items-center gap-1.5 font-semibold text-brand-cyan">
                   <BookOpen className="h-3 w-3" aria-hidden="true" />
                   <span>Latest Learning Note</span>
                 </span>
                 <ArrowUpRight
-                  className="h-3.5 w-3.5 text-slate-300 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-teal-200"
+                  className="h-3.5 w-3.5 text-[#c8d7e3] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand-cyan"
                   aria-hidden="true"
                 />
               </div>
 
-              <p className="relative z-10 mt-2 truncate text-[13px] font-medium tracking-tight text-slate-50 group-hover:text-white">
+              <p className="relative z-10 mt-2 truncate text-[13px] font-medium tracking-tight text-brand-white">
                 {latestNote.title}
               </p>
 
-              <div className="relative z-10 mt-2 flex items-center gap-1.5 border-t border-sky-200/[0.12] pt-2 font-mono text-[10px] text-slate-300">
-                <span className="text-cyan-200">{latestNote.category}</span>
-                <span className="text-sky-200/30" aria-hidden="true">
+              <div className="relative z-10 mt-2 flex items-center gap-1.5 border-t border-white/[0.1] pt-2 font-mono text-[10px] text-[#c8d7e3]">
+                <span className="text-brand-cyan">{latestNote.category}</span>
+                <span className="text-white/25" aria-hidden="true">
                   /
                 </span>
                 <time dateTime={latestNote.date}>{latestNote.date}</time>
-                <span className="text-sky-200/30" aria-hidden="true">
+                <span className="text-white/25" aria-hidden="true">
                   /
                 </span>
                 <span>{latestNote.readingMinutes} min</span>
@@ -209,8 +191,8 @@ export function SidebarRail({
         </div>
 
         {/* Bottom Action Row */}
-        <div className="mt-8 space-y-4 border-t border-sky-200/[0.12] pt-5 lg:mt-0">
-          <p className="font-mono text-[11px] text-slate-300">
+        <div className="mt-8 space-y-4 border-t border-white/[0.1] pt-5 lg:mt-0">
+          <p className="font-mono text-[11px] text-[#c8d7e3]">
             CVs &amp; private demos require owner approval.
           </p>
 
@@ -220,9 +202,9 @@ export function SidebarRail({
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub profile"
-              className="glass-sheen inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-sky-200/[0.14] px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-teal-300/40 hover:text-white"
+              className="glass-sheen inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-white/[0.14] px-3 py-1.5 text-xs font-medium text-brand-white transition-colors hover:border-brand-cyan/55"
             >
-              <GithubIcon className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />
+              <GithubIcon className="h-3.5 w-3.5 text-brand-cyan" aria-hidden="true" />
               <span>GitHub</span>
             </a>
 
@@ -231,9 +213,9 @@ export function SidebarRail({
               target="_blank"
               rel="noopener noreferrer"
               aria-label="LinkedIn profile"
-              className="glass-sheen inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-sky-200/[0.14] px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-sky-300/40 hover:text-white"
+              className="glass-sheen inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-white/[0.14] px-3 py-1.5 text-xs font-medium text-brand-white transition-colors hover:border-brand-cyan/55"
             >
-              <LinkedinIcon className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
+              <LinkedinIcon className="h-3.5 w-3.5 text-brand-cyan" aria-hidden="true" />
               <span>LinkedIn</span>
             </a>
 
@@ -241,9 +223,9 @@ export function SidebarRail({
               type="button"
               onClick={onOpenCommandPalette}
               aria-label="Open command menu"
-              className="glass-sheen hidden min-h-9 items-center gap-1.5 rounded-lg border border-sky-200/[0.14] px-2.5 py-1.5 font-mono text-[11px] text-slate-300 transition-colors hover:border-cyan-300/40 hover:text-white lg:inline-flex"
+              className="glass-sheen hidden min-h-9 items-center gap-1.5 rounded-lg border border-white/[0.14] px-2.5 py-1.5 font-mono text-[11px] text-[#c8d7e3] transition-colors hover:border-brand-cyan/55 hover:text-brand-white lg:inline-flex"
             >
-              <Search className="h-3 w-3 text-teal-300" aria-hidden="true" />
+              <Search className="h-3 w-3 text-brand-cyan" aria-hidden="true" />
               <span>⌘K</span>
             </button>
 
@@ -251,7 +233,7 @@ export function SidebarRail({
               type="button"
               onClick={() => onRequestAccess(primaryCvResource)}
               aria-label="Request gated CV access"
-              className="hidden min-h-9 items-center gap-1.5 rounded-lg bg-gradient-to-r from-teal-300 via-cyan-300 to-sky-300 px-3.5 py-1.5 text-xs font-semibold text-slate-950 shadow-[0_0_22px_-6px_rgba(45,212,191,0.75)] transition-all hover:brightness-105 lg:inline-flex whitespace-nowrap"
+              className="brand-cta hidden min-h-9 items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all lg:inline-flex whitespace-nowrap"
             >
               <Lock className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Request CV</span>
