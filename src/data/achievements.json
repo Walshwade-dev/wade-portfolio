@@ -11,6 +11,7 @@
     "highlight": true,
     "summary": "Verified critical infrastructure security fundamentals, OT/ICS asset protection principles, and ICIP assessment.",
     "verificationUrl": "https://learn.opswatacademy.com/certificate/Lp0lgV84TA",
+    "badgeImage": "/badges/opswat-icip.webp",
     "skills": ["Critical Infrastructure", "OT/ICS Security", "CIP Fundamentals"]
   },
   {
@@ -69,6 +70,7 @@
     "status": "completed",
     "badgeType": "Program Certificate",
     "summary": "Six-month intensive track covering cloud infrastructure, IAM, containers, and scalable deployment patterns.",
+    "badgeImage": "/badges/google-gads-cloud.webp",
     "skills": ["Google Cloud", "Cloud Architecture", "Containers & Ops"]
   },
   {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""wade-learn: Daily learning -> OPSEC guard -> Portfolio Blog + LinkedIn + GitHub + Job Tracker CLI."""
+"""wade-learn: Obsidian Vault -> OPSEC guard -> Engineering Notes + LinkedIn + GitHub + Badges + Job Tracker CLI."""
 
 from __future__ import annotations
 
@@ -11,60 +11,47 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import uuid
 from pathlib import Path
 
 PORTFOLIO_DIR = Path(__file__).resolve().parent.parent
 CONTENT_NOTES_DIR = PORTFOLIO_DIR / "content" / "notes"
 FEED_JSON_PATH = PORTFOLIO_DIR / "public" / "notes-feed.json"
+BADGES_DIR = PORTFOLIO_DIR / "public" / "badges"
+ACHIEVEMENTS_JSON = PORTFOLIO_DIR / "src" / "data" / "achievements.json"
 BLOCKLIST_PATH = PORTFOLIO_DIR / ".opsec-blocklist.txt"
 TRACKER_PATH = PORTFOLIO_DIR / ".data" / "growth-tracker.json"
-ACHIEVEMENTS_JSON_PATH = PORTFOLIO_DIR / "src" / "data" / "achievements.json"
 
 OBSIDIAN_VAULT_DIR = Path.home() / "Documents" / "Obsidian Vault"
 OBSIDIAN_PUBLIC_DIR = OBSIDIAN_VAULT_DIR / "Public Learning"
-OBSIDIAN_DAILY_LOG_PATH = OBSIDIAN_VAULT_DIR / "Learning" / "Daily Learning Log.md"
 LINKEDIN_DRAFTS_DIR = OBSIDIAN_PUBLIC_DIR / "_linkedin_drafts"
 
-WEEKLY_PILLARS: dict[int, tuple[str, str]] = {
-    0: (
-        "PostgreSQL & Data Integrity",
-        "Run EXPLAIN (ANALYZE, BUFFERS) on a slow query, practice partial/composite indexes or FOR UPDATE SKIP LOCKED.",
-    ),
-    1: (
-        "Backend & Systems Design",
-        "Drill FastAPI async dependency patterns, idempotency keys, transactional outboxes, or sketch a 1-page system design.",
-    ),
-    2: (
-        "Frontend, TypeScript & Craft",
-        "Practice strict TypeScript narrowing/Zod schemas, Next.js App Router caching, or UI engineering; promote Mon–Wed insight to Note #1.",
-    ),
-    3: (
-        "Infra, NetOps & Cloud",
-        "Harden a multi-stage Dockerfile, practice Linux least-privilege permissions, Cisco/Sophos automation, or CI/CD observability.",
-    ),
-    4: (
-        "AppSec, Cybersecurity & AI Safety",
-        "Complete a PortSwigger lab (SQLi/IDOR/JWT), continue Cisco Intro to Cybersecurity, or audit Kenya DPA 2019 controls; ship Fri artifact + LinkedIn post.",
-    ),
-    5: (
-        "Consolidation & Deep Lab",
-        "Turn the week's sharpest debugging lesson or benchmark into a reusable code snippet and hit 3/3 weekly notes.",
-    ),
-    6: (
-        "15-Minute CEO Audit",
-        "Run `wade-learn status`, audit weekly commits/applications (>= 4) & favor-work cap (<= 2h), and queue next week's 5 daily topics.",
-    ),
-}
+DEFAULT_SITE_URL = os.environ.get(
+    "PORTFOLIO_SITE_URL", "https://wade-portfolio-cyan.vercel.app"
+).rstrip("/")
 
-DEFAULT_SITE_URL = os.environ.get("PORTFOLIO_SITE_URL", "https://wade-portfolio-cyan.vercel.app").rstrip("/")
+PUBLISH_TAG_RE = re.compile(r"(?:^|\s)#(?:publish|engineering-note)\b", re.IGNORECASE)
 
 # Strict OPSEC regex checks applied before any note is synced to public git
 OPSEC_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
-    ("Phone number (+254 / Kenyan mobile)", re.compile(r"(?:\+?254[\s-]?|0)[17]\d{2}[\s-]?\d{3}[\s-]?\d{3}")),
-    ("Email address", re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")),
-    ("Private RFC1918 IPv4 address", re.compile(r"\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})\b")),
-    ("API key / token / private key", re.compile(r"(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY)")),
+    (
+        "Phone number (+254 / Kenyan mobile)",
+        re.compile(r"(?:\+?254[\s-]?|0)[17]\d{2}[\s-]?\d{3}[\s-]?\d{3}"),
+    ),
+    ("Email address", re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-zA-Z]{2,}")),
+    (
+        "Private RFC1918 IPv4 address",
+        re.compile(
+            r"\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})\b"
+        ),
+    ),
+    (
+        "API key / token / private key",
+        re.compile(
+            r"(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY)"
+        ),
+    ),
 ]
 
 
@@ -104,6 +91,157 @@ def parse_frontmatter(raw: str) -> tuple[dict[str, object], str]:
     return data, body
 
 
+def clean_obsidian_markdown(body: str) -> tuple[str, list[str]]:
+    """Strip Obsidian comments, convert [[wikilinks]], and extract inline #tags."""
+    # Remove %% obsidian comments %%
+    text = re.sub(r"%%[\s\S]*?%%", "", body)
+    # Remove embedded images ![[...]] that don't exist publicly
+    text = re.sub(r"!\[\[[^\]]+\]\]", "", text)
+    # Convert [[Target|Alias]] -> Alias, and [[Target]] -> Target
+    text = re.sub(r"\[\[[^\]|]+\|([^\]]+)\]\]", r"\1", text)
+    text = re.sub(r"\[\[([^\]]+)\]\]", r"\1", text)
+
+    # Extract inline tags (ignoring code blocks and headings)
+    tags: list[str] = []
+    out_lines: list[str] = []
+    in_code = False
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("```"):
+            in_code = not in_code
+            out_lines.append(line)
+            continue
+        if in_code:
+            out_lines.append(line)
+            continue
+
+        # Collect inline hashtags not at start of heading
+        if not stripped.startswith("#"):
+            found = re.findall(r"(?:^|\s)#([A-Za-z][A-Za-z0-9_-]{1,30})\b", line)
+            for t in found:
+                tl = t.lower()
+                if tl not in ("publish", "engineering-note") and tl not in tags:
+                    tags.append(tl)
+            # Strip trigger tags (#publish / #engineering-note) from rendered prose
+            line = PUBLISH_TAG_RE.sub("", line).rstrip()
+            # If the line only held hashtags, drop it so prose stays crisp
+            if stripped and re.fullmatch(r"(?:#[A-Za-z][A-Za-z0-9_-]*\s*)+", stripped):
+                continue
+
+        # Demote top-level H1 inside body to H2 (page already renders H1 title)
+        if re.match(r"^#\s+", stripped):
+            line = "#" + line
+
+        out_lines.append(line)
+
+    cleaned = re.sub(r"\n{3,}", "\n\n", "\n".join(out_lines)).strip()
+    return cleaned, tags
+
+
+def infer_category(title: str, body: str, tags: list[str]) -> str:
+    blob = f"{title} {' '.join(tags)} {body[:600]}".lower()
+    if any(k in blob for k in ("cyber", "security", "mccumber", "cia triad", "firewall", "zero-trust", "opsec", "owasp", "cip")):
+        return "Cybersecurity"
+    if any(k in blob for k in ("daraja", "m-pesa", "mpesa", "fintech", "ledger", "payment", "postgres", "sql")):
+        return "FinTech & Backend"
+    if any(k in blob for k in ("docker", "linux", "cloud", "netmiko", "vlan", "network", "infra", "gcp", "aws")):
+        return "Cloud & Infra"
+    if any(k in blob for k in ("mcp", "llm", "agent", "ai", "model")):
+        return "AI Security"
+    return "Backend & Systems"
+
+
+def infer_summary(body: str, fallback_title: str) -> str:
+    for line in body.splitlines():
+        s = line.strip()
+        if not s or s.startswith(("#", ">", "```", "-", "*", "1.")):
+            continue
+        plain = re.sub(r"[`*_]", "", s)
+        plain = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", plain)
+        if len(plain) >= 24:
+            return plain[:190].rstrip() + ("..." if len(plain) > 190 else "")
+    return f"Engineering study notes and key takeaways on {fallback_title}."
+
+
+def format_obsidian_note_as_blog(
+    src_path: Path,
+    category_override: str | None = None,
+    tags_override: list[str] | None = None,
+    publish_flag: bool = True,
+) -> tuple[str, dict[str, object], str, str]:
+    """Transform any Obsidian .md note into clean blog frontmatter + markdown."""
+    raw = src_path.read_text(encoding="utf-8")
+    data, body = parse_frontmatter(raw)
+
+    # Check if body begins with an H1 heading we can use as title
+    h1_title = None
+    body_lines = body.splitlines()
+    if body_lines and re.match(r"^#\s+", body_lines[0].strip()):
+        h1_title = re.sub(r"^#\s+", "", body_lines[0].strip()).strip()
+        body = "\n".join(body_lines[1:]).strip()
+
+    cleaned_body, inline_tags = clean_obsidian_markdown(body)
+
+    default_title = re.sub(r"\.+", " ", src_path.stem).replace("_", " ").strip()
+    title = str(data.get("title") or h1_title or default_title).strip()
+    mtime_date = dt.date.fromtimestamp(src_path.stat().st_mtime).isoformat()
+    date = str(data.get("date") or mtime_date).strip()
+
+    existing_tags = data.get("tags") if isinstance(data.get("tags"), list) else []
+    merged_tags: list[str] = []
+    for t in (tags_override or []) + [str(x).lower() for x in existing_tags] + inline_tags:
+        clean_t = re.sub(r"[^a-z0-9-]", "", t.lower())
+        if clean_t and clean_t not in ("publish", "engineering-note") and clean_t not in merged_tags:
+            merged_tags.append(clean_t)
+    if not merged_tags:
+        merged_tags = ["learning", "engineering"]
+
+    category = (
+        category_override
+        or (str(data.get("category")).strip() if data.get("category") else "")
+        or infer_category(title, cleaned_body, merged_tags)
+    )
+    summary = (
+        str(data.get("summary")).strip()
+        if data.get("summary")
+        else infer_summary(cleaned_body, title)
+    )
+    hook = (
+        str(data.get("linkedinHook")).strip()
+        if data.get("linkedinHook")
+        else summary
+    )
+
+    slug = slugify(title if not data.get("slug") else str(data["slug"]))
+    tags_yaml = ", ".join(f'"{t}"' for t in merged_tags[:6])
+    safe_title = title.replace('"', "'")
+    safe_summary = summary.replace('"', "'")
+    safe_hook = hook.replace('"', "'")
+
+    rendered = (
+        f"---\n"
+        f'title: "{safe_title}"\n'
+        f'date: "{date}"\n'
+        f'category: "{category}"\n'
+        f"tags: [{tags_yaml}]\n"
+        f'summary: "{safe_summary}"\n'
+        f"published: {'true' if publish_flag else 'false'}\n"
+        f'linkedinHook: "{safe_hook}"\n'
+        f"---\n\n"
+        f"{cleaned_body}\n"
+    )
+    meta: dict[str, object] = {
+        "title": safe_title,
+        "date": date,
+        "category": category,
+        "tags": merged_tags[:6],
+        "summary": safe_summary,
+        "published": publish_flag,
+        "linkedinHook": safe_hook,
+    }
+    return slug, meta, cleaned_body, rendered
+
+
 def load_custom_blocklist() -> list[str]:
     if not BLOCKLIST_PATH.exists():
         return []
@@ -120,14 +258,17 @@ def opsec_scan(raw: str, filename: str) -> list[str]:
     for label, pattern in OPSEC_PATTERNS:
         for match in pattern.finditer(raw):
             snippet = match.group(0)
-            # Allow obvious placeholder emails like you@example.com
-            if label == "Email address" and snippet.lower().endswith(("@example.com", "@company.com")):
+            if label == "Email address" and snippet.lower().endswith(
+                ("@example.com", "@company.com")
+            ):
                 continue
             findings.append(f"{filename}: {label} detected -> {snippet!r}")
     lower_raw = raw.lower()
     for term in load_custom_blocklist():
         if term.lower() in lower_raw:
-            findings.append(f"{filename}: Blocked confidential term detected -> {term!r}")
+            findings.append(
+                f"{filename}: Blocked confidential term detected -> {term!r}"
+            )
     return findings
 
 
@@ -142,16 +283,22 @@ def copy_to_clipboard(text: str) -> bool:
     return False
 
 
-def build_linkedin_draft(slug: str, data: dict[str, object], body: str, site_url: str) -> str:
+def build_linkedin_draft(
+    slug: str, data: dict[str, object], body: str, site_url: str
+) -> str:
     title = str(data.get("title") or slug.replace("-", " ").title())
     summary = str(data.get("summary") or "")
     hook = str(data.get("linkedinHook") or summary or title)
     tags = data.get("tags") if isinstance(data.get("tags"), list) else []
-    hashtags = " ".join(
-        f"#{re.sub(r'[^a-zA-Z0-9]', '', str(t))}" for t in tags[:4] if str(t).strip()
-    ) or "#SoftwareEngineering #SystemsDesign #Backend"
+    hashtags = (
+        " ".join(
+            f"#{re.sub(r'[^a-zA-Z0-9]', '', str(t))}"
+            for t in tags[:4]
+            if str(t).strip()
+        )
+        or "#SoftwareEngineering #SystemsDesign #Backend"
+    )
 
-    # Extract up to 3 concise bullet points from markdown body if present
     bullets: list[str] = []
     for line in body.splitlines():
         stripped = line.strip()
@@ -172,11 +319,13 @@ def build_linkedin_draft(slug: str, data: dict[str, object], body: str, site_url
     elif summary:
         parts.append(summary)
         parts.append("")
-    parts.extend([
-        f"Full note & code snippet: {url}",
-        "",
-        hashtags,
-    ])
+    parts.extend(
+        [
+            f"Full note & code snippet: {url}",
+            "",
+            hashtags,
+        ]
+    )
     return "\n".join(parts)
 
 
@@ -204,16 +353,180 @@ def rebuild_feed(site_url: str) -> list[dict[str, object]]:
         )
     items.sort(key=lambda x: str(x["date"]), reverse=True)
     FEED_JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
-    FEED_JSON_PATH.write_text(json.dumps({"updatedAt": dt.datetime.now(dt.timezone.utc).isoformat(), "notes": items}, indent=2) + "\n", encoding="utf-8")
+    FEED_JSON_PATH.write_text(
+        json.dumps(
+            {
+                "updatedAt": dt.datetime.now(dt.timezone.utc).isoformat(),
+                "notes": items,
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     return items
+
+
+def iter_vault_markdown_files() -> list[Path]:
+    if not OBSIDIAN_VAULT_DIR.exists():
+        return []
+    files: list[Path] = []
+    for p in OBSIDIAN_VAULT_DIR.rglob("*.md"):
+        rel_parts = p.relative_to(OBSIDIAN_VAULT_DIR).parts
+        if any(part.startswith(".") or part.startswith("_") for part in rel_parts):
+            continue
+        if p.name.lower() == "readme.md":
+            continue
+        files.append(p)
+    return sorted(files, key=lambda x: x.stat().st_mtime, reverse=True)
+
+
+def is_note_marked_for_publish(path: Path) -> bool:
+    raw = path.read_text(encoding="utf-8", errors="ignore")
+    data, body = parse_frontmatter(raw)
+    if data.get("published") is True or data.get("publish") is True:
+        return True
+    if PUBLISH_TAG_RE.search(body):
+        return True
+    return False
+
+
+def git_commit_and_push_notes(synced_slugs: list[str], extra_paths: list[str] | None = None) -> int:
+    paths = ["content/notes", "public/notes-feed.json"] + (extra_paths or [])
+    try:
+        subprocess.run(
+            ["git", "-C", str(PORTFOLIO_DIR), "add", *paths],
+            check=True,
+        )
+        diff_check = subprocess.run(
+            ["git", "-C", str(PORTFOLIO_DIR), "diff", "--cached", "--quiet"],
+        )
+        if diff_check.returncode == 0:
+            print("No new note changes to commit.")
+            return 0
+        msg = (
+            f"docs(notes): publish {', '.join(synced_slugs[:2])}"
+            if synced_slugs
+            else "docs(notes): refresh engineering notes feed"
+        )
+        subprocess.run(
+            ["git", "-C", str(PORTFOLIO_DIR), "commit", "-m", msg],
+            check=True,
+        )
+        # Push using gh credential helper over HTTPS so SSH passphrase never blocks automation
+        subprocess.run(
+            [
+                "git",
+                "-C",
+                str(PORTFOLIO_DIR),
+                "-c",
+                "credential.helper=!gh auth git-credential",
+                "push",
+                "https://github.com/Walshwade-dev/wade-portfolio.git",
+                "master",
+            ],
+            check=True,
+        )
+        print("Committed and pushed to GitHub (Vercel auto-deploy triggered).")
+        return 0
+    except subprocess.CalledProcessError as exc:
+        print(f"Git commit/push failed: {exc}", file=sys.stderr)
+        return 1
+
+
+def cmd_obsidian(_args: argparse.Namespace) -> int:
+    files = iter_vault_markdown_files()
+    if not files:
+        print(f"No Markdown notes found in {OBSIDIAN_VAULT_DIR}")
+        return 0
+
+    print(f"Obsidian Vault Notes ({OBSIDIAN_VAULT_DIR}):\n")
+    for idx, p in enumerate(files, 1):
+        rel = p.relative_to(OBSIDIAN_VAULT_DIR)
+        mtime = dt.date.fromtimestamp(p.stat().st_mtime).isoformat()
+        marked = is_note_marked_for_publish(p)
+        size_kb = max(1, p.stat().st_size // 1024)
+        flag = "[PUBLISH]" if marked else "[private]"
+        print(f"  {idx:2d}. {flag:9s} {mtime}  ({size_kb:3d} KB)  {rel}")
+
+    print("\nHow to publish any Obsidian note to Engineering Notes:")
+    print('  Option A: Add `#publish` anywhere in the note in Obsidian, then run `wade-learn sync --copy --push`')
+    print('  Option B: Import directly: `wade-learn import "Introduction To CyberSecurity" --publish --push`')
+    return 0
+
+
+def cmd_import(args: argparse.Namespace) -> int:
+    files = iter_vault_markdown_files()
+    query = args.note.strip().lower()
+    matches: list[Path] = []
+
+    direct = Path(args.note).expanduser()
+    if direct.exists() and direct.is_file():
+        matches = [direct]
+    else:
+        for p in files:
+            rel = str(p.relative_to(OBSIDIAN_VAULT_DIR)).lower()
+            if query == rel or query in rel or query in p.stem.lower():
+                matches.append(p)
+
+    if not matches:
+        print(f"No Obsidian note matching {args.note!r}. Run `wade-learn obsidian` to list notes.", file=sys.stderr)
+        return 1
+    if len(matches) > 1:
+        print(f"Multiple notes matched {args.note!r}. Please be more specific:")
+        for m in matches:
+            print(f"  - {m.relative_to(OBSIDIAN_VAULT_DIR)}")
+        return 1
+
+    src = matches[0]
+    tags_override = (
+        [t.strip() for t in args.tags.split(",") if t.strip()]
+        if args.tags
+        else None
+    )
+    slug, meta, body, rendered = format_obsidian_note_as_blog(
+        src,
+        category_override=args.category or None,
+        tags_override=tags_override,
+        publish_flag=args.publish,
+    )
+
+    errors = opsec_scan(rendered, src.name)
+    if errors:
+        print("OPSEC GUARD BLOCKED IMPORT! Review and sanitize these findings first:\n", file=sys.stderr)
+        for err in errors:
+            print(f"  - {err}", file=sys.stderr)
+        return 2
+
+    OBSIDIAN_PUBLIC_DIR.mkdir(parents=True, exist_ok=True)
+    public_copy = OBSIDIAN_PUBLIC_DIR / f"{slug}.md"
+    public_copy.write_text(rendered, encoding="utf-8")
+    print(f"Saved sanitized Engineering Note copy to Obsidian:\n  {public_copy}")
+
+    if args.publish:
+        CONTENT_NOTES_DIR.mkdir(parents=True, exist_ok=True)
+        dest = CONTENT_NOTES_DIR / f"{slug}.md"
+        dest.write_text(rendered, encoding="utf-8")
+        feed = rebuild_feed(args.site_url.rstrip("/"))
+        LINKEDIN_DRAFTS_DIR.mkdir(parents=True, exist_ok=True)
+        draft = build_linkedin_draft(slug, meta, body, args.site_url.rstrip("/"))
+        (LINKEDIN_DRAFTS_DIR / f"{slug}.txt").write_text(draft + "\n", encoding="utf-8")
+        print(f"Published to portfolio: {dest} (Total live notes: {len(feed)})")
+        if args.copy and copy_to_clipboard(draft):
+            print("Copied LinkedIn post draft to clipboard.")
+        if args.push:
+            return git_commit_and_push_notes([slug])
+    else:
+        print("\nDraft is ready in Obsidian Public Learning/. Review it, set `published: true`, and run `wade-learn sync --copy --push`.")
+
+    return 0
 
 
 def cmd_new(args: argparse.Namespace) -> int:
     OBSIDIAN_PUBLIC_DIR.mkdir(parents=True, exist_ok=True)
     today = dt.date.today().isoformat()
     slug = slugify(args.title)
-    filename = f"{slug}.md"
-    target = OBSIDIAN_PUBLIC_DIR / filename
+    target = OBSIDIAN_PUBLIC_DIR / f"{slug}.md"
     if target.exists():
         print(f"Note already exists: {target}")
         return 1
@@ -253,9 +566,9 @@ Describe the technical problem or concept you explored today (keep org/client de
     target.write_text(template, encoding="utf-8")
     print(f"Created draft in Obsidian:\n  {target}")
     print("\nNext steps:")
-    print("  1. Edit the note in Obsidian (or your editor)")
-    print("  2. Set `published: true` in frontmatter when ready")
-    print("  3. Run `wade-learn sync --copy` (add `--push` to commit & push to GitHub)")
+    print("  1. Edit the note in Obsidian")
+    print("  2. Set `published: true` in frontmatter (or add `#publish`)")
+    print("  3. Run `wade-learn sync --copy --push`")
     return 0
 
 
@@ -264,24 +577,23 @@ def cmd_sync(args: argparse.Namespace) -> int:
     CONTENT_NOTES_DIR.mkdir(parents=True, exist_ok=True)
     LINKEDIN_DRAFTS_DIR.mkdir(parents=True, exist_ok=True)
 
-    candidates = [
-        p for p in sorted(OBSIDIAN_PUBLIC_DIR.glob("*.md"))
-        if p.name.lower() != "readme.md" and not p.name.startswith("_")
-    ]
+    # Discover all notes marked `published: true`, `publish: true`, or `#publish` anywhere in Obsidian Vault
+    candidates = [p for p in iter_vault_markdown_files() if is_note_marked_for_publish(p)]
 
-    published_files: list[tuple[Path, dict[str, object], str, str]] = []
+    prepared: list[tuple[str, dict[str, object], str, str]] = []
     opsec_errors: list[str] = []
+    seen_slugs: set[str] = set()
 
     for path in candidates:
-        raw = path.read_text(encoding="utf-8")
-        data, body = parse_frontmatter(raw)
-        if data.get("published") is not True:
+        slug, meta, body, rendered = format_obsidian_note_as_blog(path, publish_flag=True)
+        if slug in seen_slugs:
             continue
-        errors = opsec_scan(raw, path.name)
+        errors = opsec_scan(rendered, str(path.relative_to(OBSIDIAN_VAULT_DIR)))
         if errors:
             opsec_errors.extend(errors)
         else:
-            published_files.append((path, data, body, raw))
+            seen_slugs.add(slug)
+            prepared.append((slug, meta, body, rendered))
 
     if opsec_errors:
         print("OPSEC GUARD BLOCKED SYNC! Fix these findings before publishing:\n", file=sys.stderr)
@@ -292,15 +604,15 @@ def cmd_sync(args: argparse.Namespace) -> int:
     synced_slugs: list[str] = []
     newest_draft: tuple[str, str] | None = None
 
-    for path, data, body, raw in published_files:
-        slug = slugify(path.stem)
+    for slug, meta, body, rendered in prepared:
         dest = CONTENT_NOTES_DIR / f"{slug}.md"
-        dest.write_text(raw, encoding="utf-8")
+        dest.write_text(rendered, encoding="utf-8")
         synced_slugs.append(slug)
 
-        draft = build_linkedin_draft(slug, data, body, args.site_url.rstrip("/"))
+        draft = build_linkedin_draft(slug, meta, body, args.site_url.rstrip("/"))
         (LINKEDIN_DRAFTS_DIR / f"{slug}.txt").write_text(draft + "\n", encoding="utf-8")
-        newest_draft = (slug, draft)
+        if newest_draft is None:
+            newest_draft = (slug, draft)
 
     feed_items = rebuild_feed(args.site_url.rstrip("/"))
     print(f"Synced {len(synced_slugs)} published Obsidian note(s). Total live notes: {len(feed_items)}.")
@@ -316,29 +628,61 @@ def cmd_sync(args: argparse.Namespace) -> int:
                 print("Clipboard tool (wl-copy/xclip) unavailable; draft saved in _linkedin_drafts/.")
 
     if args.push:
-        try:
+        rc = git_commit_and_push_notes(synced_slugs)
+        if rc != 0:
+            return rc
+
+    return 0
+
+
+def cmd_badge(args: argparse.Namespace) -> int:
+    src = Path(args.file).expanduser()
+    if not src.exists():
+        print(f"File not found: {src}", file=sys.stderr)
+        return 1
+    if not shutil.which("magick"):
+        print("ImageMagick (`magick`) is required to compress badges.", file=sys.stderr)
+        return 1
+
+    BADGES_DIR.mkdir(parents=True, exist_ok=True)
+    target_id = slugify(args.achievement_id)
+    dest = BADGES_DIR / f"{target_id}.webp"
+
+    if src.suffix.lower() == ".pdf":
+        if not shutil.which("pdftoppm"):
+            print("`pdftoppm` is required to convert PDF certificates.", file=sys.stderr)
+            return 1
+        with tempfile.TemporaryDirectory() as td:
+            prefix = Path(td) / "page"
             subprocess.run(
-                ["git", "-C", str(PORTFOLIO_DIR), "add", "content/notes", "public/notes-feed.json"],
+                ["pdftoppm", "-png", "-r", "140", "-f", "1", "-l", "1", str(src), str(prefix)],
                 check=True,
             )
-            diff_check = subprocess.run(
-                ["git", "-C", str(PORTFOLIO_DIR), "diff", "--cached", "--quiet"],
+            png = prefix.parent / "page-1.png"
+            subprocess.run(
+                ["magick", str(png), "-resize", "1400x1400>", "-quality", "84", str(dest)],
+                check=True,
             )
-            if diff_check.returncode == 0:
-                print("No new note changes to commit.")
-            else:
-                msg = (
-                    f"docs(notes): publish {', '.join(synced_slugs[:2])}"
-                    if synced_slugs
-                    else "docs(notes): refresh engineering notes feed"
-                )
-                subprocess.run(["git", "-C", str(PORTFOLIO_DIR), "commit", "-m", msg], check=True)
-                subprocess.run(["git", "-C", str(PORTFOLIO_DIR), "push"], check=True)
-                print("Committed and pushed notes to GitHub.")
-        except subprocess.CalledProcessError as exc:
-            print(f"Git commit/push failed: {exc}", file=sys.stderr)
-            return 1
+    else:
+        subprocess.run(
+            ["magick", str(src), "-resize", "1400x1400>", "-quality", "84", str(dest)],
+            check=True,
+        )
 
+    rel_url = f"/badges/{dest.name}"
+    items = json.loads(ACHIEVEMENTS_JSON.read_text(encoding="utf-8"))
+    matched = False
+    for item in items:
+        if item.get("id") == args.achievement_id:
+            item["badgeImage"] = rel_url
+            matched = True
+            break
+    if matched:
+        ACHIEVEMENTS_JSON.write_text(json.dumps(items, indent=2) + "\n", encoding="utf-8")
+        print(f"Attached {rel_url} ({dest.stat().st_size // 1024} KB) to achievement `{args.achievement_id}`.")
+    else:
+        print(f"Saved compressed badge to {dest} ({dest.stat().st_size // 1024} KB).")
+        print(f"Note: achievement id `{args.achievement_id}` not found in achievements.json; add \"badgeImage\": \"{rel_url}\" manually.")
     return 0
 
 
@@ -357,7 +701,6 @@ def cmd_linkedin(args: argparse.Namespace) -> int:
             print(f"Note not found: {cand}")
             return 1
     else:
-        # Pick newest by frontmatter date
         best_date = ""
         for p in md_files:
             data, _ = parse_frontmatter(p.read_text(encoding="utf-8"))
@@ -371,9 +714,8 @@ def cmd_linkedin(args: argparse.Namespace) -> int:
     data, body = parse_frontmatter(raw)
     draft = build_linkedin_draft(target.stem, data, body, args.site_url.rstrip("/"))
     print(draft)
-    if args.copy:
-        if copy_to_clipboard(draft):
-            print("\n[Copied to clipboard]")
+    if args.copy and copy_to_clipboard(draft):
+        print("\n[Copied to clipboard]")
     return 0
 
 
@@ -465,169 +807,34 @@ def cmd_status(_args: argparse.Namespace) -> int:
         if a.get("status") != "saved" and str(a.get("createdAt", ""))[:10] >= week_start
     )
 
-    drafts = 0
-    if OBSIDIAN_PUBLIC_DIR.exists():
-        for p in OBSIDIAN_PUBLIC_DIR.glob("*.md"):
-            if p.name.lower() == "readme.md" or p.name.startswith("_"):
-                continue
-            d, _ = parse_frontmatter(p.read_text(encoding="utf-8"))
-            if d.get("published") is not True:
-                drafts += 1
+    marked = sum(1 for p in iter_vault_markdown_files() if is_note_marked_for_publish(p))
 
     print(f"Weekly Growth Scorecard ({weekly['weekKey']} · since {week_start})")
-    print(f"  Learning Notes : {notes_this_week} / {weekly['notesTarget']}  (Total live: {len(live_notes)}, Obsidian drafts: {drafts})")
+    print(f"  Learning Notes : {notes_this_week} / {weekly['notesTarget']}  (Total live: {len(live_notes)}, Obsidian #publish notes: {marked})")
     print(f"  LinkedIn Posts : {weekly['linkedinPostsCount']} / {weekly['linkedinTarget']}")
     print(f"  Job Apps Sent  : {apps_this_week} / {weekly['applicationsTarget']}  (Total tracked: {len(apps)})")
-    return 0
-
-
-def cmd_today(args: argparse.Namespace) -> int:
-    today = dt.date.today()
-    pillar, drill = WEEKLY_PILLARS[today.weekday()]
-    tracker = load_tracker()
-    skills = tracker.get("skills", [])
-    assert isinstance(skills, list)
-
-    active = [s for s in skills if s.get("status") == "in_progress"]
-    queued = [s for s in skills if s.get("status") == "queued"]
-
-    print(f"Today's Learning Plan — {today.strftime('%A, %Y-%m-%d')}")
-    print(f"  Focus Pillar   : {pillar}")
-    print(f"  20m Drill      : {drill}")
-    print("\nActive & Queued Topics:")
-    if active:
-        for s in active[:3]:
-            print(f"  [IN PROGRESS · {s.get('track', 'SWE')}] {s.get('topic')}")
-    if queued:
-        for s in queued[:3]:
-            print(f"  [QUEUED      · {s.get('track', 'SWE')}] {s.get('topic')}")
-    if not active and not queued:
-        print("  (No skills queued yet in .data/growth-tracker.json)")
-
-    print("")
-    return cmd_status(args)
-
-
-def cmd_log(args: argparse.Namespace) -> int:
-    today = dt.date.today()
-    default_pillar, _ = WEEKLY_PILLARS[today.weekday()]
-    pillar = args.pillar.strip() or default_pillar
-    topic = args.topic.strip()
-    takeaway = args.takeaway.strip()
-
-    OBSIDIAN_DAILY_LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
-    if not OBSIDIAN_DAILY_LOG_PATH.exists():
-        OBSIDIAN_DAILY_LOG_PATH.write_text(
-            "# Daily Learning Log\n\n> Atomic capture workflow: 20 min deliberate drill + 5 min structured takeaway every wake cycle.\n",
-            encoding="utf-8",
-        )
-
-    existing = OBSIDIAN_DAILY_LOG_PATH.read_text(encoding="utf-8")
-    entry_lines = [
-        f"\n## {today.isoformat()} · {pillar}",
-        f"- **Pillar:** {pillar}",
-        f"- **Topic:** {topic}",
-        f"- **Takeaway:** {takeaway}",
-    ]
-    if args.artifact:
-        entry_lines.append(f"- **Artifact / Proof:** {args.artifact.strip()}")
-    entry_block = "\n".join(entry_lines) + "\n"
-
-    # Insert newest entry right after the header blockquote if present
-    marker = "\n## "
-    idx = existing.find(marker)
-    if idx != -1:
-        updated = existing[:idx] + "\n" + entry_block.lstrip("\n") + existing[idx:]
-    else:
-        updated = existing.rstrip() + "\n" + entry_block
-    OBSIDIAN_DAILY_LOG_PATH.write_text(updated, encoding="utf-8")
-    print(f"Logged atomic learning entry to:\n  {OBSIDIAN_DAILY_LOG_PATH}")
-
-    if args.promote:
-        new_ns = argparse.Namespace(
-            title=topic,
-            category=pillar,
-            tags=args.tags,
-            publish=False,
-        )
-        return cmd_new(new_ns)
-    return 0
-
-
-def cmd_achieve(args: argparse.Namespace) -> int:
-    ACHIEVEMENTS_JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
-    items: list[dict[str, object]] = []
-    if ACHIEVEMENTS_JSON_PATH.exists():
-        try:
-            loaded = json.loads(ACHIEVEMENTS_JSON_PATH.read_text(encoding="utf-8"))
-            if isinstance(loaded, list):
-                items = loaded
-        except (json.JSONDecodeError, OSError):
-            pass
-
-    ach_id = args.id.strip() if args.id else slugify(args.title)
-    skills = [s.strip() for s in args.skills.split(",") if s.strip()]
-    date_str = args.date.strip() or dt.date.today().isoformat()
-
-    entry: dict[str, object] = {
-        "id": ach_id,
-        "title": args.title.strip(),
-        "issuer": args.issuer.strip(),
-        "date": date_str,
-        "category": args.category,
-        "status": args.status,
-        "badgeType": args.badge.strip(),
-        "summary": args.summary.strip() or f"Completed {args.title.strip()} via {args.issuer.strip()}.",
-        "skills": skills or [args.category],
-    }
-    if args.valid_until:
-        entry["validUntil"] = args.valid_until.strip()
-    if args.url:
-        entry["verificationUrl"] = args.url.strip()
-    if args.highlight:
-        for item in items:
-            item.pop("highlight", None)
-        entry["highlight"] = True
-
-    existing_idx = next((i for i, it in enumerate(items) if it.get("id") == ach_id), -1)
-    if existing_idx >= 0:
-        items[existing_idx] = entry
-        verb = "Updated"
-    else:
-        if args.status == "completed":
-            items.insert(0, entry)
-        else:
-            items.append(entry)
-        verb = "Added"
-
-    ACHIEVEMENTS_JSON_PATH.write_text(json.dumps(items, indent=2) + "\n", encoding="utf-8")
-    print(f"{verb} achievement in {ACHIEVEMENTS_JSON_PATH}: {entry['title']} ({args.status})")
-
-    # Mark matching skill in growth-tracker.json if present
-    if TRACKER_PATH.exists():
-        tracker = load_tracker()
-        t_skills = tracker.get("skills", [])
-        if isinstance(t_skills, list):
-            changed = False
-            needle = args.title.strip().lower()
-            for sk in t_skills:
-                topic_l = str(sk.get("topic", "")).lower()
-                if needle in topic_l or topic_l in needle:
-                    sk["status"] = "published" if args.status == "completed" else "in_progress"
-                    sk["updatedAt"] = dt.datetime.now(dt.timezone.utc).isoformat()
-                    changed = True
-            if changed:
-                TRACKER_PATH.write_text(json.dumps(tracker, indent=2) + "\n", encoding="utf-8")
-                print("Synced matching skill status in .data/growth-tracker.json.")
     return 0
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(
         prog="wade-learn",
-        description="Daily learning & career growth CLI for wade-portfolio.",
+        description="Obsidian -> OPSEC guard -> Engineering Notes, Badges & Growth CLI.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
+
+    p_obs = sub.add_parser("obsidian", help="List all notes in your Obsidian Vault and their publish state")
+    p_obs.set_defaults(func=cmd_obsidian)
+
+    p_imp = sub.add_parser("import", help="Import any Obsidian Vault note into Engineering Notes")
+    p_imp.add_argument("note", help="Obsidian note filename, partial title, or path")
+    p_imp.add_argument("--category", default="", help="Override inferred category")
+    p_imp.add_argument("--tags", default="", help="Comma-separated extra tags")
+    p_imp.add_argument("--publish", action="store_true", help="Publish directly to portfolio content/notes/")
+    p_imp.add_argument("--push", action="store_true", help="Commit & push to GitHub (requires --publish)")
+    p_imp.add_argument("--copy", action="store_true", help="Copy LinkedIn post draft to clipboard")
+    p_imp.add_argument("--site-url", default=DEFAULT_SITE_URL, help="Live portfolio base URL")
+    p_imp.set_defaults(func=cmd_import)
 
     p_new = sub.add_parser("new", help="Create a new Markdown note draft in Obsidian Public Learning/")
     p_new.add_argument("title", help="Note title")
@@ -636,11 +843,16 @@ def main() -> int:
     p_new.add_argument("--publish", action="store_true", help="Mark published: true immediately")
     p_new.set_defaults(func=cmd_new)
 
-    p_sync = sub.add_parser("sync", help="OPSEC-scan and sync published Obsidian notes into wade-portfolio")
+    p_sync = sub.add_parser("sync", help="OPSEC-scan and sync all #publish / published:true Obsidian notes")
     p_sync.add_argument("--push", action="store_true", help="Git commit & push synced notes")
     p_sync.add_argument("--copy", action="store_true", help="Copy newest LinkedIn post draft to clipboard")
     p_sync.add_argument("--site-url", default=DEFAULT_SITE_URL, help="Live portfolio base URL")
     p_sync.set_defaults(func=cmd_sync)
+
+    p_badge = sub.add_parser("badge", help="Compress a PNG/JPG/PDF badge and attach it to My Learning Progress")
+    p_badge.add_argument("file", help="Path to badge image or certificate PDF")
+    p_badge.add_argument("achievement_id", help="Matching ID in src/data/achievements.json")
+    p_badge.set_defaults(func=cmd_badge)
 
     p_li = sub.add_parser("linkedin", help="Generate a LinkedIn post draft for a published note")
     p_li.add_argument("slug", nargs="?", help="Optional note slug (defaults to latest)")
@@ -668,37 +880,6 @@ def main() -> int:
 
     p_st = sub.add_parser("status", help="Show weekly learning, LinkedIn, and job application targets")
     p_st.set_defaults(func=cmd_status)
-
-    p_today = sub.add_parser("today", help="Show today's skill pillar, 20m drill prompt, active queue, and scorecard")
-    p_today.set_defaults(func=cmd_today)
-
-    p_log = sub.add_parser("log", help="Append a daily atomic learning entry to Obsidian Daily Learning Log.md")
-    p_log.add_argument("topic", help="Topic or bug studied today")
-    p_log.add_argument("--takeaway", required=True, help="One-sentence durable engineering principle")
-    p_log.add_argument("--pillar", default="", help="Override today's default weekday pillar")
-    p_log.add_argument("--artifact", default="", help="Proof or commit reference")
-    p_log.add_argument("--tags", default="engineering,systems", help="Comma-separated tags if --promote is set")
-    p_log.add_argument("--promote", action="store_true", help="Also scaffold a draft in Public Learning/")
-    p_log.set_defaults(func=cmd_log)
-
-    p_ach = sub.add_parser("achieve", help="Add or update a credential/milestone in the portfolio Achievements Chest")
-    p_ach.add_argument("title", help="Achievement or certification title")
-    p_ach.add_argument("--issuer", required=True, help="Issuing organization (e.g. Cisco Networking Academy)")
-    p_ach.add_argument(
-        "--category",
-        choices=["Cybersecurity", "Cloud & Infra", "Software & Data", "Accreditation"],
-        default="Cybersecurity",
-    )
-    p_ach.add_argument("--status", choices=["completed", "in_progress"], default="completed")
-    p_ach.add_argument("--badge", default="Certificate", help="Badge label (e.g. W3C OpenBadge v3)")
-    p_ach.add_argument("--date", default="", help="Issued/updated date YYYY-MM-DD or YYYY-MM")
-    p_ach.add_argument("--valid-until", default="", help="Optional expiry date")
-    p_ach.add_argument("--url", default="", help="Optional public verification URL")
-    p_ach.add_argument("--skills", default="", help="Comma-separated skill tags")
-    p_ach.add_argument("--summary", default="", help="Concise 1-sentence summary")
-    p_ach.add_argument("--id", default="", help="Optional stable achievement id")
-    p_ach.add_argument("--highlight", action="store_true", help="Pin as Latest Unlocked spotlight")
-    p_ach.set_defaults(func=cmd_achieve)
 
     args = parser.parse_args()
     return args.func(args)

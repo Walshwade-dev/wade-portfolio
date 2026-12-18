@@ -9,6 +9,7 @@ import {
   ChevronUp,
   Clock,
   Lock,
+  Maximize2,
   PackageOpen,
   ShieldCheck,
 } from "lucide-react";
@@ -18,6 +19,7 @@ import {
   AchievementItem,
 } from "@/data/achievements";
 import { Mode } from "./ModeToggle";
+import { BadgePreviewDialog } from "./BadgePreviewDialog";
 
 interface AchievementsChestProps {
   mode: Mode;
@@ -31,12 +33,14 @@ const CATEGORIES: ("All" | AchievementCategory)[] = [
   "Accreditation",
 ];
 
-function AchievementCard({
+function LearningProgressRow({
   item,
   spotlight = false,
+  onPreviewBadge,
 }: {
   item: AchievementItem;
   spotlight?: boolean;
+  onPreviewBadge: (item: AchievementItem) => void;
 }) {
   return (
     <article
@@ -46,62 +50,90 @@ function AchievementCard({
           : "border-white/[0.1] bg-brand-black/65 hover:border-brand-cyan/40"
       }`}
     >
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em]">
-          <span
-            className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 ${
-              spotlight
-                ? "border-brand-cyan/45 bg-brand-cyan/15 text-brand-cyan"
-                : "border-white/[0.12] bg-brand-slate text-[#c8d7e3]"
-            }`}
-          >
-            <CheckCircle2 className="h-2.5 w-2.5" aria-hidden="true" />
-            <span>{spotlight ? "Latest Completed" : item.badgeType}</span>
-          </span>
+      <div className="flex flex-col gap-3.5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em]">
+              <span
+                className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 ${
+                  spotlight
+                    ? "border-brand-cyan/45 bg-brand-cyan/15 text-brand-cyan"
+                    : "border-white/[0.12] bg-brand-slate text-[#c8d7e3]"
+                }`}
+              >
+                <CheckCircle2 className="h-2.5 w-2.5" aria-hidden="true" />
+                <span>{spotlight ? "Latest Completed" : item.badgeType}</span>
+              </span>
 
-          <span className="text-[#8ea4b8]">{item.category}</span>
-        </div>
+              <span className="text-[#8ea4b8]">{item.category}</span>
+            </div>
 
-        <span className="font-mono text-[10px] text-[#c8d7e3] tabular-nums">
-          {item.date}
-          {item.validUntil ? ` · exp ${item.validUntil}` : ""}
-        </span>
-      </div>
-
-      <h4 className="mt-2 text-sm font-semibold tracking-tight text-brand-white">
-        {item.title}
-      </h4>
-      <p className="mt-0.5 font-mono text-[11px] text-brand-cyan">
-        {item.issuer}
-        {spotlight ? ` · ${item.badgeType}` : ""}
-      </p>
-
-      <p className="mt-2 text-xs leading-relaxed text-[#c8d7e3] [text-wrap:pretty]">
-        {item.summary}
-      </p>
-
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-1.5">
-          {item.skills.map((skill) => (
-            <span
-              key={skill}
-              className="rounded border border-brand-cyan/25 bg-brand-slate/80 px-2 py-0.5 font-mono text-[10px] text-brand-white"
-            >
-              {skill}
+            <span className="font-mono text-[10px] text-[#c8d7e3] tabular-nums">
+              {item.date}
+              {item.validUntil ? ` · exp ${item.validUntil}` : ""}
             </span>
-          ))}
+          </div>
+
+          <h4 className="mt-2 text-sm font-semibold tracking-tight text-brand-white">
+            {item.title}
+          </h4>
+          <p className="mt-0.5 font-mono text-[11px] text-brand-cyan">
+            {item.issuer}
+            {spotlight ? ` · ${item.badgeType}` : ""}
+          </p>
+
+          <p className="mt-2 text-xs leading-relaxed text-[#c8d7e3] [text-wrap:pretty]">
+            {item.summary}
+          </p>
+
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap gap-1.5">
+              {item.skills.map((skill) => (
+                <span
+                  key={skill}
+                  className="rounded border border-brand-cyan/25 bg-brand-slate/80 px-2 py-0.5 font-mono text-[10px] text-brand-white"
+                >
+                  {skill}
+                </span>
+              ))}
+            </div>
+
+            {item.verificationUrl && (
+              <a
+                href={item.verificationUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-brand-cyan transition-colors hover:text-brand-white"
+              >
+                <span>Verify Credential</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            )}
+          </div>
         </div>
 
-        {item.verificationUrl && (
-          <a
-            href={item.verificationUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-brand-cyan transition-colors hover:text-brand-white"
+        {/* Clickable Badge / Certificate Miniature Thumbnail */}
+        {item.badgeImage && (
+          <button
+            type="button"
+            onClick={() => onPreviewBadge(item)}
+            aria-label={`Inspect ${item.title} badge or certificate`}
+            className="group/thumb relative h-20 w-28 shrink-0 self-start overflow-hidden rounded-lg border border-white/[0.16] bg-brand-slate p-1 transition-all hover:border-brand-cyan hover:shadow-[0_0_20px_-6px_rgba(0,180,240,0.65)] sm:h-[74px] sm:w-[104px]"
           >
-            <span>Verify Credential</span>
-            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={item.badgeImage}
+              alt={`${item.title} thumbnail`}
+              loading="lazy"
+              className="h-full w-full rounded-[5px] object-cover transition-transform duration-200 group-hover/thumb:scale-[1.04]"
+            />
+            <span
+              aria-hidden="true"
+              className="absolute right-1.5 bottom-1.5 flex h-5 w-5 items-center justify-center rounded-md border border-white/25 bg-brand-black/80 text-brand-cyan transition-colors group-hover/thumb:border-brand-cyan group-hover/thumb:bg-brand-cyan group-hover/thumb:text-brand-black"
+            >
+              <Maximize2 className="h-2.5 w-2.5" />
+            </span>
+          </button>
         )}
       </div>
     </article>
@@ -114,6 +146,7 @@ export function AchievementsChest({ mode: _mode }: AchievementsChestProps) {
   const [selectedCategory, setSelectedCategory] = useState<
     "All" | AchievementCategory
   >("All");
+  const [previewItem, setPreviewItem] = useState<AchievementItem | null>(null);
 
   const completed = ACHIEVEMENTS.filter((a) => a.status === "completed");
   const inProgress = ACHIEVEMENTS.filter((a) => a.status === "in_progress");
@@ -131,7 +164,7 @@ export function AchievementsChest({ mode: _mode }: AchievementsChestProps) {
     return true;
   });
 
-  // In compact mode, show spotlight + top 2 other completed items; when open, show all matching items
+  // Compact list shows spotlight + next 2 items; expanded shows full stacked list
   const visibleItems = isOpen
     ? filteredCompleted
     : filteredCompleted.slice(0, 2);
@@ -161,7 +194,7 @@ export function AchievementsChest({ mode: _mode }: AchievementsChestProps) {
               </span>
             </div>
             <p className="mt-0.5 text-xs text-[#c8d7e3]">
-              Verified certifications, technical badges, and academic milestones—updated continuously as new tracks complete.
+              Verified certifications, technical badges, and academic milestones—click any thumbnail to inspect in full.
             </p>
           </div>
         </div>
@@ -217,27 +250,30 @@ export function AchievementsChest({ mode: _mode }: AchievementsChestProps) {
         </div>
       )}
 
-      {/* Spotlight Card (compact view) */}
-      {!isOpen && spotlight && (
-        <div className="mt-4">
-          <AchievementCard item={spotlight} spotlight />
-        </div>
-      )}
+      {/* Single-Column Stacked List of Learning Milestones */}
+      <ol className="mt-4 space-y-3">
+        {!isOpen && spotlight && (
+          <li>
+            <LearningProgressRow
+              item={spotlight}
+              spotlight
+              onPreviewBadge={setPreviewItem}
+            />
+          </li>
+        )}
 
-      {/* Grid of Completed Milestones */}
-      {visibleItems.length > 0 && (
-        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {visibleItems.map((item) => (
-            <AchievementCard
-              key={item.id}
+        {visibleItems.map((item) => (
+          <li key={item.id}>
+            <LearningProgressRow
               item={item}
               spotlight={isOpen && item.id === spotlight?.id}
+              onPreviewBadge={setPreviewItem}
             />
-          ))}
-        </div>
-      )}
+          </li>
+        ))}
+      </ol>
 
-      {/* Active / Currently Earning Shelf */}
+      {/* Active / Currently Learning Shelf */}
       {inProgress.length > 0 && (
         <div className="mt-4 rounded-xl border border-dashed border-brand-cyan/35 bg-brand-black/70 p-3.5">
           <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-brand-cyan">
@@ -276,6 +312,11 @@ export function AchievementsChest({ mode: _mode }: AchievementsChestProps) {
           <span>Full certificate PDFs shared on approved CV request</span>
         </span>
       </div>
+
+      <BadgePreviewDialog
+        item={previewItem}
+        onClose={() => setPreviewItem(null)}
+      />
     </div>
   );
 }

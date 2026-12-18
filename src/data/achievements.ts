@@ -20,6 +20,7 @@ export interface AchievementItem {
   highlight?: boolean;
   summary: string;
   verificationUrl?: string;
+  badgeImage?: string;
   skills: string[];
 }
 
