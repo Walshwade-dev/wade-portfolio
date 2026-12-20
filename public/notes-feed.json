@@ -1,6 +1,18 @@
 {
-  "updatedAt": "2026-12-20T14:06:24.881762+00:00",
+  "updatedAt": "2026-12-20T14:33:22.065101+00:00",
   "notes": [
+    {
+      "slug": "reference",
+      "title": "reference",
+      "date": "2026-12-20",
+      "category": "Cybersecurity",
+      "tags": [
+        "learning",
+        "engineering"
+      ],
+      "summary": "\ud83d\udcd8 Days 1\u201330: Security+. Watch Professor Messer's free videos and take practice exams until you score 85%+",
+      "url": "https://wade-portfolio-cyan.vercel.app/notes/reference"
+    },
     {
       "slug": "analyzing-cyber-attacks",
       "title": "Analyzing Cyber Attacks",
