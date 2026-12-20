@@ -1,6 +1,18 @@
 {
-  "updatedAt": "2026-12-18T15:27:45.148907+00:00",
+  "updatedAt": "2026-12-20T14:06:24.881762+00:00",
   "notes": [
+    {
+      "slug": "analyzing-cyber-attacks",
+      "title": "Analyzing Cyber Attacks",
+      "date": "2026-12-19",
+      "category": "Cybersecurity",
+      "tags": [
+        "learning",
+        "engineering"
+      ],
+      "summary": "Malware is any code that can be used to steal data, bypass access controls, cause harm to or compromise a system.",
+      "url": "https://wade-portfolio-cyan.vercel.app/notes/analyzing-cyber-attacks"
+    },
     {
       "slug": "cisco-networking-academy-introduction-to-cybersecurity",
       "title": "Cisco Networking Academy \u2014 Introduction to Cybersecurity",
