@@ -1,6 +1,6 @@
 ---
 title: "Analyzing Cyber Attacks"
-date: "2026-12-19"
+date: "2026-12-22"
 category: "Cybersecurity"
 tags: ["learning", "engineering"]
 summary: "Malware is any code that can be used to steal data, bypass access controls, cause harm to or compromise a system."
@@ -63,3 +63,43 @@ This is when an attacker quickly follows an authorized person into a secure phys
 attacker requests personal information from a person in exchange for something, like free gift.
 
 ## Denial-of-Service
+Attack aimed at interrupting a network service to users, devices or applications. Could be by overwhelming  a network, host or application getting enormous amount of data on a rate that it can not handle.
+A data packet flowing between devices over a network can be maliciously formatted so that the receiver nodes are unable to handle it. These packets will bring errors that slow down a device, eventually crashing it.
+
+### Distributed DoS
+Similar to DoS but originates from multiple, coordinated sources.
+- An attacker builds a network of infected 'zombies' , controlled by a handler system. The Zombie infested host constantly scans and infects more hosts and creates more zombies.
+- The handler system is used to make the zombies execute the DDoS attack.
+
+### Botnet
+Typically bot take over a host that visits an unsafe website or opening an infected email attachment or infected media file. Botnet is a group of inter connected bots via the internet and can be controlled by individual or group.
+The bots can be used to distribute malware, launch DDoS attacks, distribute spam email or execute brute-force password attacks.
+
+### On-Path Attacks
+Attacker intercepts or modifies communication between 2 devices, say a web browser and a web server. Tne attacker can collect information or impersonate one of the devices.
+It can also be referred to as *Man-in-the-middle* or 'man-in-the-mobile' attack.
+
+### SEO poisoning
+Search engine optimization is implemented to enhance the visibility of an website in search engine results. Attackers do use the advantage of popular search terms, use SEO to push malicious sites higher up the ranks of search results. This is called SEO poisoning.
+
+### Wi-fi Password Cracking
+An attacker can use social engineering to gain a private wireless network password.  They can also use brute-force attacks, testing possible password combinations to try guess the password. Others can listen in or capture packets sent over the network via network sniffing.
+
+### Password Attacks
+Gaining access to username and passwords for use in authentication, since they are the mostl commonly used methods.
+- ##### Password Spraying
+-Use of commonly used passwords across a large number of accounts.
+- ##### Dictionary attacks
+-Here a hacker tries every word in a dictionary/ list of commonly used words as passwords in attempt to access a protected account
+- ##### Brute-force attack
+-The simplest and most common used way to gain access to password protected sites, where an attacker uses all possible combinations of letters, numbers and symbols in the password space until they get it right.
+
+- ##### Rainbow attacks
+-Normally passwords are stored as hashed values, a rainbow table is a large dictionary of pre-computed hashes and passwords from which they were  calculated.
+-The rainbow attack compares the has of the password with those stored in the table, given that a match is found its matched with a password that is used to create the hash.
+- ##### Traffic interception
+-Reading communications that are unencrypted by intercepting the communication channels.
+
+#### Advanced persistent threats (APTs)
+Its multi-phase, long term, stealthy and advanced operation against a specific target. It is usually well-funded and typically targets organizations or nations for business or business reasons.
+Mainly focuses on deploying customized malware on one or more of the target systems and remain undetected.

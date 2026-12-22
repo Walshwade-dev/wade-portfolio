@@ -1,6 +1,18 @@
 {
-  "updatedAt": "2026-12-20T14:33:22.065101+00:00",
+  "updatedAt": "2026-12-22T03:41:10.240538+00:00",
   "notes": [
+    {
+      "slug": "analyzing-cyber-attacks",
+      "title": "Analyzing Cyber Attacks",
+      "date": "2026-12-22",
+      "category": "Cybersecurity",
+      "tags": [
+        "learning",
+        "engineering"
+      ],
+      "summary": "Malware is any code that can be used to steal data, bypass access controls, cause harm to or compromise a system.",
+      "url": "https://wade-portfolio-cyan.vercel.app/notes/analyzing-cyber-attacks"
+    },
     {
       "slug": "reference",
       "title": "reference",
@@ -12,18 +24,6 @@
       ],
       "summary": "\ud83d\udcd8 Days 1\u201330: Security+. Watch Professor Messer's free videos and take practice exams until you score 85%+",
       "url": "https://wade-portfolio-cyan.vercel.app/notes/reference"
-    },
-    {
-      "slug": "analyzing-cyber-attacks",
-      "title": "Analyzing Cyber Attacks",
-      "date": "2026-12-19",
-      "category": "Cybersecurity",
-      "tags": [
-        "learning",
-        "engineering"
-      ],
-      "summary": "Malware is any code that can be used to steal data, bypass access controls, cause harm to or compromise a system.",
-      "url": "https://wade-portfolio-cyan.vercel.app/notes/analyzing-cyber-attacks"
     },
     {
       "slug": "cisco-networking-academy-introduction-to-cybersecurity",
