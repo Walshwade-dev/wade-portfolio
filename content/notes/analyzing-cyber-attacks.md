@@ -103,3 +103,14 @@ Gaining access to username and passwords for use in authentication, since they a
 #### Advanced persistent threats (APTs)
 Its multi-phase, long term, stealthy and advanced operation against a specific target. It is usually well-funded and typically targets organizations or nations for business or business reasons.
 Mainly focuses on deploying customized malware on one or more of the target systems and remain undetected.
+
+### Security Vulnerability and Exploits
+Security vulnerabilites are any kind of software or hardware defect.
+Exploits are programs written to take advantage of known vulnerabilities.
+Cyber criminals use expoits against vulnerabilites to carry out attacks. The goals spans around gaining access to a system, the data hosted or specific resources.
+
+#### Hardware Vulnerabilities
+Mostly they result from hardware design flaw.
+For instance, the RAM that is basically made up of lots of capacitors installed very close to one another,  it was realized that due to this closeness, changes applied to one of the capacitors could influence neighboring capacitors. An exploit called rowhammer was used to repeatedly access a row memory, triggering electrical interference that eventually corrupted the data stored inside the RAM.
+
+#### Meltdown and Spectre
