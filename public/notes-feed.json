@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T14:42:33.972015+00:00",
+  "updatedAt": "2026-12-24T15:00:07.193171+00:00",
   "notes": [
     {
       "slug": "analyzing-cyber-attacks",
@@ -12,6 +12,18 @@
       ],
       "summary": "Malware is any code that can be used to steal data, bypass access controls, cause harm to or compromise a system.",
       "url": "https://wade-portfolio-cyan.vercel.app/notes/analyzing-cyber-attacks"
+    },
+    {
+      "slug": "protecting-your-data-and-privacy",
+      "title": "Protecting your Data and Privacy",
+      "date": "2026-12-24",
+      "category": "Cybersecurity",
+      "tags": [
+        "learning",
+        "engineering"
+      ],
+      "summary": "Use either a software firewall or hardware firewall on a router to protect your device from unauthorized access. Firewall should be turned on and constantly updated to prevent hackers from access...",
+      "url": "https://wade-portfolio-cyan.vercel.app/notes/protecting-your-data-and-privacy"
     },
     {
       "slug": "reference",
