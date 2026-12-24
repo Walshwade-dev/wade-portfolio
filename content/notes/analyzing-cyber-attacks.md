@@ -118,3 +118,32 @@ These are side-channel attacks, used to gain information from the implementation
 
 ### Software Vulnerabilities
 Introduced by errors in the operating system or application code.
+
+### Categorizing Software Vulnerabilities
+#### Buffer overflow
+Buffers are memory areas allocated to an application. The overflow occurs when data is written beyond the limits of the assigned buffer area. Meaning an application can access memory allocated to other processes which may lead to system crash or data compromise.
+
+#### Non-Validated input
+Programs often require input data, some of the incoming data my be compromised and have malicious content, this might force the program to behave in unintended way.
+
+#### Race condition
+The vulnerability or its source here, occurs when the required ordered or timed events don't occur in the correct order or at the proper time.
+
+#### Weakness in Security practices
+Developers should use the already created, tested and verified security techniques and libraries to avoid introducing new vulnerabilites.
+
+#### Access Control Problems
+Its the process of controlling who does what, ranges from managing physical access to equipment to dictating who has access to a resource such as files, what they can do with it. Many vulnerabilities are created by improper use of access controls.
+Many security practices can be overcomed if an attacker has no physical access to target equipment.
+
+### Software Updates
+Updating softwares and applications aims at having them stay current and avoid exploitation or vulnerabilites. Patches and updates are released almost everyday for the applications like the web browsers, mobile apps and servers responsible for them. New vulnerabilites are discovered regularly.
+
+## Cyber Security Landscape
+
+### Cryptocurrency
+This is digital money that can be used to buy goods and services, uses strong encryption techniques to secure the online transactions.
+
+Crypto owners keep their digital money in encrypted, virtual 'wallets'. When a transaction takes place, between the two owners of the digital wallets, records are stored in decentralized, electronic ledger or blockchain system. Meaning that the transactions are carried with a degree of anonymity, self-management with no interference form third parties like banks or gov't entities.
+
+Approximately 10 mins, special comps collect data about latest crypto transactions, turning them into mathematical puzzles
