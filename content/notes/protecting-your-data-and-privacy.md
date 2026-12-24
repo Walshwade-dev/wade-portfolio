@@ -19,3 +19,9 @@ Regularly update your computers OS, including your web browser, download and ins
 
 #### Set Up Password Protection
 This prevents unauthorized access. Any stored information, especially sensitive and confidential data should be encrypted. only store necessary information on your mobile device, in case it is stolen.
+
+## Wireless Network Security at Home
+Wireless net allows Wi-Fi enabled devices to connect to the net,  using the present network identifier known as SSID (service set identifier).
+
+## Public Wi-Fi Risks
+To try mitigate the risks, ensure you do not send any personal information while using the public wifi. Verify your device
