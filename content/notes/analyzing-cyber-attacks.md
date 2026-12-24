@@ -1,6 +1,6 @@
 ---
 title: "Analyzing Cyber Attacks"
-date: "2026-12-22"
+date: "2026-12-24"
 category: "Cybersecurity"
 tags: ["learning", "engineering"]
 summary: "Malware is any code that can be used to steal data, bypass access controls, cause harm to or compromise a system."
@@ -114,3 +114,7 @@ Mostly they result from hardware design flaw.
 For instance, the RAM that is basically made up of lots of capacitors installed very close to one another,  it was realized that due to this closeness, changes applied to one of the capacitors could influence neighboring capacitors. An exploit called rowhammer was used to repeatedly access a row memory, triggering electrical interference that eventually corrupted the data stored inside the RAM.
 
 #### Meltdown and Spectre
+These are side-channel attacks, used to gain information from the implementation of a computer system. An attacker can read all memory from a given system (meltdown), others can read data handled by other applications (Spectre).  Attacks can be run multiple times on a system with little possibillity of crash or error making it able to compromise large amounts of memory data.
+
+### Software Vulnerabilities
+Introduced by errors in the operating system or application code.
