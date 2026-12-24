@@ -146,4 +146,9 @@ This is digital money that can be used to buy goods and services, uses strong en
 
 Crypto owners keep their digital money in encrypted, virtual 'wallets'. When a transaction takes place, between the two owners of the digital wallets, records are stored in decentralized, electronic ledger or blockchain system. Meaning that the transactions are carried with a degree of anonymity, self-management with no interference form third parties like banks or gov't entities.
 
-Approximately 10 mins, special comps collect data about latest crypto transactions, turning them into mathematical puzzles
+Approximately 10 mins, special comps collect data about latest crypto transactions, turning them into mathematical puzzles to maintain confidentiality. The transactions are then verified through a technical and highly complex process known as mining. The step technically revolves around high-end PCs solving the puzzles to authenticate transactions.
+
+Once the transactions are verified, the ledger is updated and electronically copied and disseminated worldwide to anyone belonging to the blockchain network, effectively completing the transaction.
+
+#### Cryptojacking
+A vulnerability that hides on users end device, like computer, mobile phone, tablet or server, using that machine's resources to mine cryptocurrencies without users consent or knowledge.
