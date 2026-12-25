@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Opens Wade's live daily 4h skill-uptake timetable in a floating/regular terminal.
+# Opens Wade's live daily 4h skill-uptake timetable in a styled terminal window.
+PYTHON="/usr/bin/python3"
 SCRIPT="/home/wadeace/Projects/wade-portfolio/scripts/daily_timetable.py"
-VIEW_CMD="python3 $SCRIPT --today --watch"
 
-if command -v omarchy >/dev/null 2>&1; then
-  exec omarchy launch tui "$VIEW_CMD"
+if command -v omarchy-launch-tui >/dev/null 2>&1; then
+  exec omarchy-launch-tui --app-id=wade.timetable --title="Skill-Uptake Timetable" "$PYTHON" "$SCRIPT" --watch
 elif command -v foot >/dev/null 2>&1; then
-  exec foot -T "Skill-Uptake Timetable" bash -lc "$VIEW_CMD"
+  exec foot -T "Skill-Uptake Timetable" "$PYTHON" "$SCRIPT" --watch
 elif command -v alacritty >/dev/null 2>&1; then
-  exec alacritty -T "Skill-Uptake Timetable" -e bash -lc "$VIEW_CMD"
+  exec alacritty -T "Skill-Uptake Timetable" -e "$PYTHON" "$SCRIPT" --watch
 elif command -v kitty >/dev/null 2>&1; then
-  exec kitty --title "Skill-Uptake Timetable" bash -lc "$VIEW_CMD"
+  exec kitty --title "Skill-Uptake Timetable" "$PYTHON" "$SCRIPT" --watch
 else
-  exec bash -lc "$VIEW_CMD"
+  exec "$PYTHON" "$SCRIPT" --watch
 fi
