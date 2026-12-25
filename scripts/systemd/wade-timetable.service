@@ -1,0 +1,8 @@
+[Unit]
+Description=Daily Skill-Uptake Timetable Desktop Notification
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/env python3 /home/wadeace/Projects/wade-portfolio/scripts/daily_timetable.py --notify --slot auto
+Environment=DISPLAY=:0
+Environment=WAYLAND_DISPLAY=wayland-1

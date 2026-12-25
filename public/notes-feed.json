@@ -1,42 +1,6 @@
 {
-  "updatedAt": "2026-12-24T15:27:53.013801+00:00",
+  "updatedAt": "2026-12-25T05:56:43.750745+00:00",
   "notes": [
-    {
-      "slug": "analyzing-cyber-attacks",
-      "title": "Analyzing Cyber Attacks",
-      "date": "2026-12-24",
-      "category": "Cybersecurity",
-      "tags": [
-        "learning",
-        "engineering"
-      ],
-      "summary": "Malware is any code that can be used to steal data, bypass access controls, cause harm to or compromise a system.",
-      "url": "https://wade-portfolio-cyan.vercel.app/notes/analyzing-cyber-attacks"
-    },
-    {
-      "slug": "protecting-your-data-and-privacy",
-      "title": "Protecting your Data and Privacy",
-      "date": "2026-12-24",
-      "category": "Cybersecurity",
-      "tags": [
-        "learning",
-        "engineering"
-      ],
-      "summary": "Use either a software firewall or hardware firewall on a router to protect your device from unauthorized access. Firewall should be turned on and constantly updated to prevent hackers from access...",
-      "url": "https://wade-portfolio-cyan.vercel.app/notes/protecting-your-data-and-privacy"
-    },
-    {
-      "slug": "reference",
-      "title": "reference",
-      "date": "2026-12-20",
-      "category": "Cybersecurity",
-      "tags": [
-        "learning",
-        "engineering"
-      ],
-      "summary": "\ud83d\udcd8 Days 1\u201330: Security+. Watch Professor Messer's free videos and take practice exams until you score 85%+",
-      "url": "https://wade-portfolio-cyan.vercel.app/notes/reference"
-    },
     {
       "slug": "cisco-networking-academy-introduction-to-cybersecurity",
       "title": "Cisco Networking Academy \u2014 Introduction to Cybersecurity",
@@ -51,18 +15,6 @@
       ],
       "summary": "Protect individuals, organizations, and governments from digital attacks by securing networked systems and data across every state.",
       "url": "https://wade-portfolio-cyan.vercel.app/notes/cisco-networking-academy-introduction-to-cybersecurity"
-    },
-    {
-      "slug": "cyber-attackers",
-      "title": "Cyber Attackers",
-      "date": "2026-12-18",
-      "category": "Cybersecurity",
-      "tags": [
-        "learning",
-        "engineering"
-      ],
-      "summary": "Individuals or groups who attempt to exploit vulnerability for personal or financial gain.",
-      "url": "https://wade-portfolio-cyan.vercel.app/notes/cyber-attackers"
     },
     {
       "slug": "procedural-topographic-paper-relief-canvas-2d",

@@ -4,7 +4,7 @@ date: "2026-12-18"
 category: "Cybersecurity"
 tags: ["learning", "engineering"]
 summary: "Individuals or groups who attempt to exploit vulnerability for personal or financial gain."
-published: true
+published: false
 linkedinHook: "Individuals or groups who attempt to exploit vulnerability for personal or financial gain."
 ---
 

@@ -1,0 +1,13 @@
+[Unit]
+Description=Fire Wade's skill-uptake timetable notifications 4x daily
+
+[Timer]
+OnCalendar=*-*-* 08:30:00
+OnCalendar=*-*-* 11:30:00
+OnCalendar=*-*-* 15:30:00
+OnCalendar=*-*-* 20:00:00
+Persistent=true
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

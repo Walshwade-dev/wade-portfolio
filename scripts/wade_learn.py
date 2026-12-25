@@ -386,10 +386,10 @@ def build_linkedin_draft(
     hashtags = (
         " ".join(
             f"#{re.sub(r'[^a-zA-Z0-9]', '', str(t))}"
-            for t in tags[:4]
+            for t in tags[:3]
             if str(t).strip()
         )
-        or "#SoftwareEngineering #SystemsDesign #Backend"
+        or "#SoftwareEngineering #Cybersecurity"
     )
 
     bullets: list[str] = []
@@ -399,14 +399,14 @@ def build_linkedin_draft(
         if m:
             clean = re.sub(r"[`*]", "", m.group(1)).strip()
             if clean:
-                bullets.append(f"• {clean}")
+                bullets.append(f"→ {clean}")
         if len(bullets) >= 3:
             break
 
     url = f"{site_url}/notes/{slug}"
     parts = [hook, ""]
     if bullets:
-        parts.append("Key takeaways from today's engineering note:")
+        parts.append("What actually works in practice:")
         parts.extend(bullets)
         parts.append("")
     elif summary:
@@ -414,12 +414,65 @@ def build_linkedin_draft(
         parts.append("")
     parts.extend(
         [
-            f"Full note & code snippet: {url}",
+            "How are you handling this in your own stack?",
+            "",
+            hashtags,
+            "",
+            f"[FIRST COMMENT — keep links out of the main post for reach]\nFull write-up + code snippet: {url}",
+        ]
+    )
+    return "\n".join(parts)
+
+
+def build_instagram_draft(
+    slug: str, data: dict[str, object], body: str, site_url: str
+) -> str:
+    title = str(data.get("title") or slug.replace("-", " ").title())
+    summary = str(data.get("summary") or "")
+    hook = str(data.get("linkedinHook") or summary or title)
+    tags = data.get("tags") if isinstance(data.get("tags"), list) else []
+    hashtags = (
+        " ".join(
+            f"#{re.sub(r'[^a-zA-Z0-9]', '', str(t))}"
+            for t in tags[:5]
+            if str(t).strip()
+        )
+        or "#SoftwareEngineering #Cybersecurity #BackendDev"
+    )
+    bullets: list[str] = []
+    for line in body.splitlines():
+        stripped = line.strip()
+        m = re.match(r"^(?:[-*]|\d+\.)\s+(.*)$", stripped)
+        if m:
+            clean = re.sub(r"[`*]", "", m.group(1)).strip()
+            if clean:
+                bullets.append(clean)
+        if len(bullets) >= 4:
+            break
+
+    slides = [
+        f"Slide 1 (Hook — 0.25s test): {hook}",
+        f"Slide 2 (The Trap): {summary[:140]}",
+    ]
+    for idx, b in enumerate(bullets, start=3):
+        slides.append(f"Slide {idx}: {b[:140]}")
+    slides.append(f"Final Slide (CTA): Save this for your next code review · Full note via link in bio ({site_url}/notes/{slug})")
+
+    return "\n".join(
+        [
+            f"=== INSTAGRAM CAROUSEL BLUEPRINT: {title} ===",
+            *slides,
+            "",
+            "--- CAPTION ---",
+            hook,
+            "",
+            summary,
+            "",
+            "Save this post for your next build, or send it to a teammate who ships production code.",
             "",
             hashtags,
         ]
     )
-    return "\n".join(parts)
 
 
 def rebuild_feed(site_url: str) -> list[dict[str, object]]:
@@ -684,9 +737,18 @@ def cmd_sync(args: argparse.Namespace) -> int:
         errors = opsec_scan(rendered, str(path.relative_to(OBSIDIAN_VAULT_DIR)))
         if errors:
             opsec_errors.extend(errors)
-        else:
-            seen_slugs.add(slug)
-            prepared.append((slug, meta, body, rendered))
+            continue
+        if not args.skip_quality_gate:
+            from refine_note import audit_note
+
+            audit = audit_note(rendered, f"{slug}.md")
+            if audit["critical"]:
+                opsec_errors.extend(
+                    [f"{slug}.md: QUALITY GATE -> {msg}" for msg in audit["critical"]]
+                )
+                continue
+        seen_slugs.add(slug)
+        prepared.append((slug, meta, body, rendered))
 
     if opsec_errors:
         print("OPSEC GUARD BLOCKED SYNC! Fix these findings before publishing:\n", file=sys.stderr)
@@ -911,8 +973,17 @@ def cmd_status(_args: argparse.Namespace) -> int:
     weekly = tracker["weekly"]
     assert isinstance(weekly, dict)
 
-    live_notes = rebuild_feed(DEFAULT_SITE_URL)
-    notes_this_week = sum(1 for n in live_notes if str(n["date"]) >= week_start)
+    total_live = 0
+    notes_this_week = 0
+    for md_file in sorted(CONTENT_NOTES_DIR.glob("*.md")):
+        if md_file.name.startswith("_"):
+            continue
+        data, _ = parse_frontmatter(md_file.read_text(encoding="utf-8"))
+        if data.get("published") is False:
+            continue
+        total_live += 1
+        if str(data.get("date") or "") >= week_start:
+            notes_this_week += 1
 
     apps = tracker.get("applications", [])
     assert isinstance(apps, list)
@@ -925,14 +996,86 @@ def cmd_status(_args: argparse.Namespace) -> int:
     marked = sum(1 for p in iter_vault_markdown_files() if is_note_marked_for_publish(p))
 
     print(f"Weekly Growth Scorecard ({weekly['weekKey']} · since {week_start})")
-    print(f"  Learning Notes : {notes_this_week} / {weekly['notesTarget']}  (Total live: {len(live_notes)}, Obsidian #publish notes: {marked})")
+    print(f"  Learning Notes : {notes_this_week} / {weekly['notesTarget']}  (Total live: {total_live}, Obsidian #publish notes: {marked})")
     print(f"  LinkedIn Posts : {weekly['linkedinPostsCount']} / {weekly['linkedinTarget']}")
     print(f"  Job Apps Sent  : {apps_this_week} / {weekly['applicationsTarget']}  (Total tracked: {len(apps)})")
     return 0
 
 
+def cmd_refine(args: argparse.Namespace) -> int:
+    script = PORTFOLIO_DIR / "scripts" / "refine_note.py"
+    cmd = [sys.executable, str(script)]
+    if args.audit_all:
+        cmd.append("--audit-all")
+    else:
+        cmd.append(args.note)
+    if args.write:
+        cmd.append("--write")
+    if args.audit_only:
+        cmd.append("--audit-only")
+    return subprocess.run(cmd).returncode
+
+
+def cmd_social(args: argparse.Namespace) -> int:
+    md_files = [
+        p
+        for p in sorted(CONTENT_NOTES_DIR.glob("*.md"))
+        if parse_frontmatter(p.read_text(encoding="utf-8"))[0].get("published") is not False
+    ]
+    if not md_files:
+        print("No published notes found in content/notes/.")
+        return 1
+
+    target: Path | None = None
+    if args.slug:
+        cand = CONTENT_NOTES_DIR / f"{args.slug}.md"
+        if cand.exists():
+            target = cand
+        else:
+            print(f"Note not found: {cand}")
+            return 1
+    else:
+        best_date = ""
+        for p in md_files:
+            data, _ = parse_frontmatter(p.read_text(encoding="utf-8"))
+            d = str(data.get("date") or "")
+            if d >= best_date:
+                best_date = d
+                target = p
+
+    assert target is not None
+    data, body = parse_frontmatter(target.read_text(encoding="utf-8"))
+    site_url = args.site_url.rstrip("/")
+    outputs: list[str] = []
+    if args.platform in ("linkedin", "both"):
+        outputs.append(build_linkedin_draft(target.stem, data, body, site_url))
+    if args.platform in ("instagram", "both"):
+        outputs.append(build_instagram_draft(target.stem, data, body, site_url))
+    text = "\n\n".join(outputs)
+    print(text)
+    if args.copy and copy_to_clipboard(text):
+        print("\n[Copied to clipboard]")
+    return 0
+
+
+def cmd_today(args: argparse.Namespace) -> int:
+    script = PORTFOLIO_DIR / "scripts" / "daily_timetable.py"
+    cmd = [sys.executable, str(script)]
+    if args.watch:
+        cmd.append("--watch")
+    elif args.week:
+        cmd.append("--week")
+    elif args.notify:
+        cmd.extend(["--notify", "--slot", args.slot])
+    elif args.dry_run:
+        cmd.extend(["--dry-run", "--slot", args.slot])
+    else:
+        cmd.append("--today")
+    return subprocess.run(cmd).returncode
+
+
 def is_note_auto_publishable(path: Path) -> bool:
-    """True for notes inside Obsidian Learning/ (unless marked #private/#draft/published:false) or any note marked #publish."""
+    """Strict opt-in: ONLY publish notes explicitly marked #publish, #engineering-note, or published: true."""
     if path.name.lower() in AUTOPUBLISH_SKIP_NAMES:
         return False
     raw = path.read_text(encoding="utf-8", errors="ignore")
@@ -942,16 +1085,11 @@ def is_note_auto_publishable(path: Path) -> bool:
     if PRIVATE_TAG_RE.search(body):
         return False
 
-    # Explicit opt-in anywhere in vault
-    if data.get("published") is True or data.get("publish") is True or PUBLISH_TAG_RE.search(body):
-        return True
-
-    # Automatic pickup for notes inside Obsidian Vault/Learning/**
-    try:
-        path.relative_to(OBSIDIAN_LEARNING_DIR)
-        return True
-    except ValueError:
-        return False
+    return bool(
+        data.get("published") is True
+        or data.get("publish") is True
+        or PUBLISH_TAG_RE.search(body)
+    )
 
 
 def send_desktop_notification(title: str, body: str) -> None:
@@ -1014,6 +1152,15 @@ def cmd_autopublish(args: argparse.Namespace) -> int:
         if errors:
             blocked_notes.extend(errors)
             continue
+        if not args.skip_quality_gate:
+            from refine_note import audit_note
+
+            audit = audit_note(rendered, f"{slug}.md")
+            if audit["critical"]:
+                blocked_notes.extend(
+                    [f"{rel_key}: QUALITY GATE -> {msg}" for msg in audit["critical"]]
+                )
+                continue
 
         dest = CONTENT_NOTES_DIR / f"{slug}.md"
         prev_content = dest.read_text(encoding="utf-8") if dest.exists() else ""
@@ -1092,6 +1239,7 @@ def main() -> int:
     p_sync.add_argument("--push", action="store_true", help="Git commit & push synced notes")
     p_sync.add_argument("--copy", action="store_true", help="Copy newest LinkedIn post draft to clipboard")
     p_sync.add_argument("--site-url", default=DEFAULT_SITE_URL, help="Live portfolio base URL")
+    p_sync.add_argument("--skip-quality-gate", action="store_true", help="Bypass publish quality checks")
     p_sync.set_defaults(func=cmd_sync)
 
     p_auto = sub.add_parser(
@@ -1104,6 +1252,7 @@ def main() -> int:
     p_auto.add_argument("--min-age", type=int, default=120, help="Seconds since last edit before publishing (default 120)")
     p_auto.add_argument("--notify", action="store_true", help="Send desktop notification on publish or OPSEC block")
     p_auto.add_argument("--site-url", default=DEFAULT_SITE_URL, help="Live portfolio base URL")
+    p_auto.add_argument("--skip-quality-gate", action="store_true", help="Bypass publish quality checks")
     p_auto.set_defaults(func=cmd_autopublish)
 
     p_badge = sub.add_parser("badge", help="Compress a PNG/JPG/PDF badge and attach it to My Learning Progress")
@@ -1137,6 +1286,28 @@ def main() -> int:
 
     p_st = sub.add_parser("status", help="Show weekly learning, LinkedIn, and job application targets")
     p_st.set_defaults(func=cmd_status)
+
+    p_ref = sub.add_parser("refine", help="Audit, clean, and generate an AI rewrite prompt for a raw note")
+    p_ref.add_argument("note", nargs="?", default="", help="Note path or slug")
+    p_ref.add_argument("--audit-all", action="store_true", help="Audit every note in content/notes/")
+    p_ref.add_argument("--audit-only", action="store_true", help="Show audit score only")
+    p_ref.add_argument("--write", action="store_true", help="Save cleaned draft & rewrite prompt to .data/refined-drafts/")
+    p_ref.set_defaults(func=cmd_refine)
+
+    p_soc = sub.add_parser("social", help="Generate LinkedIn & Instagram post drafts from a published note")
+    p_soc.add_argument("slug", nargs="?", help="Optional note slug (defaults to latest published)")
+    p_soc.add_argument("--platform", choices=["linkedin", "instagram", "both"], default="both")
+    p_soc.add_argument("--copy", action="store_true", help="Copy output to clipboard")
+    p_soc.add_argument("--site-url", default=DEFAULT_SITE_URL, help="Live portfolio base URL")
+    p_soc.set_defaults(func=cmd_social)
+
+    p_td = sub.add_parser("today", help="Show today's skill-uptake timetable or fire a desktop notification")
+    p_td.add_argument("--week", action="store_true", help="Show the full 7-day timetable")
+    p_td.add_argument("--watch", action="store_true", help="Open interactive live timetable viewer")
+    p_td.add_argument("--notify", action="store_true", help="Send desktop notification via notify-send")
+    p_td.add_argument("--dry-run", action="store_true", help="Preview notification payload")
+    p_td.add_argument("--slot", choices=["auto", "morning", "midday", "afternoon", "evening"], default="auto")
+    p_td.set_defaults(func=cmd_today)
 
     args = parser.parse_args()
     return args.func(args)

@@ -4,7 +4,7 @@ date: "2026-12-20"
 category: "Cybersecurity"
 tags: ["learning", "engineering"]
 summary: "📘 Days 1–30: Security+. Watch Professor Messer's free videos and take practice exams until you score 85%+"
-published: true
+published: false
 linkedinHook: "📘 Days 1–30: Security+. Watch Professor Messer's free videos and take practice exams until you score 85%+"
 ---
 

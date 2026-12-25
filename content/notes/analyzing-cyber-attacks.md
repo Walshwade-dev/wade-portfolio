@@ -4,7 +4,7 @@ date: "2026-12-24"
 category: "Cybersecurity"
 tags: ["learning", "engineering"]
 summary: "Malware is any code that can be used to steal data, bypass access controls, cause harm to or compromise a system."
-published: true
+published: false
 linkedinHook: "Malware is any code that can be used to steal data, bypass access controls, cause harm to or compromise a system."
 ---
 

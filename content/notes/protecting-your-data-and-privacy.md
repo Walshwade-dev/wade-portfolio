@@ -4,7 +4,7 @@ date: "2026-12-24"
 category: "Cybersecurity"
 tags: ["learning", "engineering"]
 summary: "Use either a software firewall or hardware firewall on a router to protect your device from unauthorized access. Firewall should be turned on and constantly updated to prevent hackers from access..."
-published: true
+published: false
 linkedinHook: "Use either a software firewall or hardware firewall on a router to protect your device from unauthorized access. Firewall should be turned on and constantly updated to prevent hackers from access..."
 ---
 
